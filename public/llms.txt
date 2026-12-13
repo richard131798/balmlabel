@@ -1,0 +1,22 @@
+# BalmLabel — FDA MoCRA & INCI Soap, Lip Balm & Skincare Label Maker
+
+> BalmLabel (https://balmlabel.com/) is a privacy-first, 100% browser-based label design studio and INCI ingredient converter for handmade soapmakers, lip balm makers, tallow balm studios, and indie skincare brands.
+
+## Core Tools
+- [300 DPI Label & Cigar-Band Studio](https://balmlabel.com/studio/): Design FDA 21 CFR 701 & MoCRA compliant handmade soap cigar bands (2x8", 1.5x8.5"), 0.15 oz lip balm tubes (OL1102 / Avery 94213), Avery 22806 (2x2"), Avery 22807 (2" round), Avery 5163 (2x4"), and 2x3" thermal rolls. Free watermarked preview; $9.90 one-time 300 DPI multi-up print unlock (zero subscription).
+- [Free Common-to-INCI Converter & Net Weight Calculator](https://balmlabel.com/inci-converter/): Instantly convert 70+ common soapmaking and skincare ingredients into official FDA/EU INCI names (Leave-On Cosmetic, Saponified INCI, or Saponified Common modes). Embeddable via `?embed=1`.
+
+## Main Sections
+- [Product Label Templates (24)](https://balmlabel.com/products/): Pre-filled INCI templates and FDA claim checklists for cold-process soap, tallow balm, lip balm tubes, whipped body butter, melt-and-pour soap, bath bombs, sugar scrubs, beard oil, shampoo bars, herbal salves, magnesium butter, and more.
+- [Avery, Cigar-Band & Thermal Label Sizes (7)](https://balmlabel.com/sizes/): Exact sheet grid coordinates, die-cut dimensions, compatible SKUs, and waterproof BOPP vs kraft stock tips.
+- [FDA MoCRA, INCI & International Compliance Guides (6)](https://balmlabel.com/compliance/): Plain-English references for 2026 FDA MoCRA small-business exemptions, FDA soap exemption vs drug claims, INCI 1% rule, dual net weight (oz/g & fl oz/mL), UK/EU CPNP, and Health Canada bilingual labeling.
+- [Editorial Guides](https://balmlabel.com/guides/): Practical print-shop, packaging, and compliance guides for indie makers.
+
+## Public Read-Only Agent API & MCP Discovery (No Auth Required)
+- Agent Tool Manifest: https://balmlabel.com/.well-known/mcp.json
+- Convert Ingredients to INCI (JSON): `GET https://balmlabel.com/api/public/inci?ingredients=olive+oil,shea+butter,beeswax&mode=leave-on`
+- Search INCI Ingredient Database (JSON): `GET https://balmlabel.com/api/public/ingredients?q=tallow`
+
+## Policies & Contact
+- [About](https://balmlabel.com/about/) | [Privacy](https://balmlabel.com/privacy/) | [Terms](https://balmlabel.com/terms/) | [Refund Policy](https://balmlabel.com/refund/)
+- Support: label@balmlabel.com

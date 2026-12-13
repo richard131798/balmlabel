@@ -1,0 +1,361 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { INCI_DATABASE } from '../data/inci';
+
+const faqs = [
+  {
+    q: 'How do I convert handmade soap ingredients to official FDA INCI names?',
+    a: 'Paste your common ingredient list in descending order of weight, choose "Soap Saponified INCI" (e.g., Sodium Olivate, Sodium Cocoate) or "Leave-On Cosmetic INCI" (e.g., Olea Europaea Fruit Oil), and click Convert.',
+  },
+  {
+    q: 'What is the difference between Leave-On INCI and Saponified Soap INCI?',
+    a: 'Leave-on balms, lotions, and serums list unreacted raw oils (Butyrospermum Parkii Butter). Cold-process soaps can list either raw oils plus Sodium Hydroxide OR finished saponified salts (Sodium Shea Butterate, Glycerin).',
+  },
+  {
+    q: 'Can I embed this INCI converter on my soapmaking blog or Shopify store?',
+    a: 'Yes! Copy the free iframe snippet below (pointing to /inci-converter/?embed=1) to add a live Common-to-INCI widget to any blog post or recipe guide.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Free Common-to-INCI Cosmetic Ingredient Converter',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    url: `${SITE.url}/inci-converter/`,
+    offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Free Common-to-INCI Ingredient Converter & oz/g Calculator"
+  description="Convert 75+ common soap, lip balm, tallow & skincare ingredients into official FDA 21 CFR 701 & EU INCI names in 1 click. Includes dual oz/g net-weight calculator."
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-10">
+    <div id="converter-hero">
+      <nav class="text-xs text-[#7A8782] mb-3">
+        <a href="/" class="hover:underline">Home</a> / <span>INCI Converter</span>
+      </nav>
+      <span class="rounded-full bg-[#EDF5F2] px-3 py-1 text-xs font-semibold text-[#1E4D40]">
+        Free Interactive Tool · 75+ Cosmetic &amp; Soap Ingredients
+      </span>
+      <h1 class="mt-3 font-display text-4xl font-semibold text-[#1A2421] sm:text-5xl">
+        Common Name to Official INCI Ingredient Converter
+      </h1>
+      <p class="mt-3 max-w-3xl text-base text-[#52605B] leading-relaxed">
+        Paste your handmade soap, lip balm, tallow balm, or lotion formula in descending order by weight. Switch instantly between <strong>Leave-On Cosmetic INCI</strong>, <strong>Saponified Soap INCI</strong> (<code>Sodium Olivate</code>), and <strong>Saponified Common</strong> declarations—then load directly into a 300 DPI printable label.
+      </p>
+    </div>
+
+    <!-- Interactive Converter Card -->
+    <div class="rounded-2xl border border-[#E5DFD5] bg-white p-6 shadow-xs space-y-5">
+      <div class="grid gap-5 md:grid-cols-2">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="conv-input" class="text-xs font-bold uppercase tracking-wider text-[#1A2421]">
+              1. Common Ingredients (by weight)
+            </label>
+            <div class="flex gap-1.5 text-[11px]">
+              <button type="button" data-sample="soap" class="sample-btn cursor-pointer rounded-md border border-[#D8D1C4] px-2 py-0.5 font-medium hover:bg-[#FBF9F5]">Soap</button>
+              <button type="button" data-sample="tallow" class="sample-btn cursor-pointer rounded-md border border-[#D8D1C4] px-2 py-0.5 font-medium hover:bg-[#FBF9F5]">Tallow</button>
+              <button type="button" data-sample="lip" class="sample-btn cursor-pointer rounded-md border border-[#D8D1C4] px-2 py-0.5 font-medium hover:bg-[#FBF9F5]">Lip Balm</button>
+            </div>
+          </div>
+          <textarea
+            id="conv-input"
+            rows="6"
+            class="w-full rounded-xl border border-[#D8D1C4] bg-[#FBF9F5] p-3.5 text-sm leading-relaxed focus:border-[#1E4D40] focus:bg-white focus:outline-none"
+          >Beef Tallow, Jojoba Oil, Raw Honey, Beeswax, Vitamin E, Frankincense Essential Oil</textarea>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-semibold text-[#52605B]">Format Mode:</label>
+            <select id="conv-mode" class="rounded-lg border border-[#D8D1C4] bg-white px-3 py-1.5 text-xs font-semibold text-[#1A2421]">
+              <option value="leave-on">Leave-On Cosmetic INCI (Balm / Lotion / Oil)</option>
+              <option value="saponified-inci">Cold-Process Soap (Sodium Olivate / Saponified INCI)</option>
+              <option value="saponified-common">Cold-Process Soap (Saponified Olive Oil, ...)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#1E4D40]">
+              2. Copy-Ready FDA / EU INCI Declaration
+            </span>
+            <span id="conv-stats" class="text-[11px] font-medium text-[#7A8782]">Matched 6/6</span>
+          </div>
+          <div
+            id="conv-output"
+            class="min-h-[154px] rounded-xl border-2 border-[#1E4D40]/25 bg-[#EDF5F2]/60 p-3.5 font-mono-spec text-xs leading-relaxed text-[#1A2421]"
+          ></div>
+          <div class="flex flex-wrap gap-2">
+            <button
+              id="btn-copy-inci"
+              type="button"
+              class="cursor-pointer rounded-xl border border-[#1E4D40] bg-white px-4 py-2 text-xs font-semibold text-[#1E4D40] hover:bg-[#EDF5F2]"
+            >
+              Copy INCI Text
+            </button>
+            <a
+              id="btn-send-studio"
+              href="/studio/"
+              class="rounded-xl bg-[#1E4D40] px-4 py-2 text-xs font-semibold text-white hover:bg-[#15382E] transition"
+            >
+              Load Into 300 DPI Label Studio →
+            </a>
+          </div>
+          <p id="conv-notes" class="text-[11px] text-[#52605B]"></p>
+        </div>
+      </div>
+
+      <!-- Dual Net Weight Quick Calculator -->
+      <div class="border-t border-[#F0ECE4] pt-5 grid gap-4 sm:grid-cols-3 items-center">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[#C47D3E]">FPLA Net Quantity Helper</div>
+          <p class="text-xs text-[#52605B]">Instant US customary ↔ metric string for your lower-30% front panel.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="calc-val" type="number" step="0.05" value="2.0" class="w-24 rounded-lg border border-[#D8D1C4] px-3 py-2 text-xs font-mono-spec" />
+          <select id="calc-unit" class="rounded-lg border border-[#D8D1C4] bg-[#FBF9F5] px-2.5 py-2 text-xs font-semibold">
+            <option value="oz">oz (Solid Weight)</option>
+            <option value="floz">fl oz (Liquid Volume)</option>
+            <option value="g">g (Grams → oz)</option>
+          </select>
+        </div>
+        <div id="calc-out" class="rounded-xl border border-[#E5DFD5] bg-[#FBF9F5] px-3.5 py-2.5 font-mono-spec text-xs font-bold text-[#1A2421]">
+          Net Wt. 2.0 oz (57 g)
+        </div>
+      </div>
+    </div>
+
+    <!-- Embeddable Widget Code (Natural Backlink Magnet) -->
+    <div id="embed-box" class="rounded-2xl border border-[#E5DFD5] bg-[#FBF9F5] p-6 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-display text-xl font-semibold text-[#1A2421]">Free Embeddable Widget for Soap &amp; DIY Beauty Blogs</h2>
+          <p class="text-xs text-[#52605B]">Add this live Common-to-INCI converter to your blog or tutorial page with one iframe snippet.</p>
+        </div>
+        <button
+          type="button"
+          id="btn-copy-embed"
+          class="cursor-pointer rounded-lg bg-[#1A2421] px-3 py-1.5 text-xs font-semibold text-white"
+        >
+          Copy Embed Code
+        </button>
+      </div>
+      <pre id="embed-snippet" class="overflow-x-auto rounded-xl border border-[#E5DFD5] bg-white p-3.5 font-mono-spec text-[11px] text-[#3A4743]">{`<iframe src="https://balmlabel.com/inci-converter/?embed=1" width="100%" height="560" style="border:1px solid #E5DFD5;border-radius:14px;" loading="lazy" title="BalmLabel INCI Converter"></iframe>`}</pre>
+    </div>
+
+    <!-- Full Searchable Reference Table -->
+    <div id="inci-table-section" class="rounded-2xl border border-[#E5DFD5] bg-white p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="font-display text-2xl font-semibold text-[#1A2421]">Complete Cosmetic &amp; Soapmaking INCI Dictionary ({INCI_DATABASE.length} Entries)</h2>
+        <input
+          id="inci-search"
+          type="search"
+          placeholder="Filter ingredient (e.g. tallow, shea, olive)..."
+          class="w-full sm:w-72 rounded-xl border border-[#D8D1C4] bg-[#FBF9F5] px-3.5 py-2 text-xs focus:border-[#1E4D40] focus:bg-white focus:outline-none"
+        />
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[#E5DFD5] bg-[#FBF9F5] text-[#1A2421]">
+              <th class="px-3 py-2.5 font-semibold">Common Name</th>
+              <th class="px-3 py-2.5 font-semibold">Leave-On Cosmetic INCI</th>
+              <th class="px-3 py-2.5 font-semibold">Saponified Soap INCI</th>
+            </tr>
+          </thead>
+          <tbody id="inci-tbody" class="divide-y divide-[#F0ECE4] text-[#3A4743]">
+            {INCI_DATABASE.map((row) => (
+              <tr data-search={`${row.common} ${row.aliases.join(' ')} ${row.inciLeaveOn} ${row.inciSaponified || ''}`.toLowerCase()}>
+                <td class="px-3 py-2 font-semibold text-[#1A2421]">{row.common}</td>
+                <td class="px-3 py-2 font-mono-spec text-[11px]">{row.inciLeaveOn}</td>
+                <td class="px-3 py-2 font-mono-spec text-[11px] text-[#52605B]">{row.inciSaponified === '' ? '(Consumed in saponification)' : (row.inciSaponified || '—')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Visible FAQs matching FAQPage JSON-LD 1:1 -->
+    <div id="faq-section" class="rounded-2xl border border-[#E5DFD5] bg-white p-6 space-y-4">
+      <h2 class="font-display text-2xl font-semibold text-[#1A2421]">INCI Conversion FAQs</h2>
+      <div class="space-y-3">
+        {faqs.map((f) => (
+          <div>
+            <h3 class="text-sm font-semibold text-[#1A2421]">{f.q}</h3>
+            <p class="mt-1 text-xs leading-relaxed text-[#52605B]">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script id="inci-db-json" type="application/json" set:html={JSON.stringify(INCI_DATABASE).replace(/</g, '\\u003c')} />
+  <script is:inline>
+    (function () {
+      var db = JSON.parse(document.getElementById('inci-db-json').textContent || '[]');
+      var inp = document.getElementById('conv-input');
+      var modeEl = document.getElementById('conv-mode');
+      var outEl = document.getElementById('conv-output');
+      var statsEl = document.getElementById('conv-stats');
+      var notesEl = document.getElementById('conv-notes');
+      var studioLink = document.getElementById('btn-send-studio');
+
+      // Compact embed mode (?embed=1)
+      if (new URLSearchParams(location.search).get('embed') === '1') {
+        var hdr = document.querySelector('header');
+        var ftr = document.querySelector('footer');
+        if (hdr) hdr.style.display = 'none';
+        if (ftr) ftr.style.display = 'none';
+        ['converter-hero', 'embed-box', 'inci-table-section', 'faq-section'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.style.display = 'none';
+        });
+      }
+
+      function runConvert() {
+        var mode = modeEl.value;
+        var tokens = (inp.value || '').split(/[\n,;]+/).map(function (t) {
+          return t.replace(/\([^)]*\)/g, '').replace(/\d+(?:\.\d+)?\s*%/g, '').trim();
+        }).filter(Boolean);
+        var out = [];
+        var notes = [];
+        var matched = 0;
+        tokens.forEach(function (tok) {
+          var lc = tok.toLowerCase();
+          var hit = db.find(function (r) {
+            return r.common.toLowerCase() === lc ||
+              r.inciLeaveOn.toLowerCase() === lc ||
+              (r.inciSaponified && r.inciSaponified.toLowerCase() === lc) ||
+              r.aliases.some(function (a) { return a.toLowerCase() === lc; });
+          });
+          if (!hit) { out.push(tok); return; }
+          matched++;
+          if (hit.note && notes.indexOf(hit.note) === -1) notes.push(hit.note);
+          if (mode === 'saponified-inci') {
+            if (hit.inciSaponified === '') return;
+            out.push(hit.inciSaponified || hit.inciLeaveOn);
+          } else if (mode === 'saponified-common') {
+            if (hit.inciSaponified === '') return;
+            out.push(hit.inciSaponified ? ('Saponified ' + hit.common) : hit.common);
+          } else {
+            out.push(hit.inciLeaveOn);
+          }
+        });
+        var uniq = [];
+        out.forEach(function (x) { if (uniq.indexOf(x) === -1) uniq.push(x); });
+        var result = uniq.join(', ');
+        outEl.textContent = result || 'Enter ingredients on the left...';
+        statsEl.textContent = 'Matched ' + matched + '/' + tokens.length;
+        notesEl.textContent = notes.join(' · ');
+        studioLink.setAttribute('href', '/studio/?inci=' + encodeURIComponent(result));
+      }
+
+      function safeCopyText(text) {
+        var val = String(text || '');
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          return navigator.clipboard.writeText(val).catch(function () { return fallbackCopy(val); });
+        }
+        return Promise.resolve(fallbackCopy(val));
+      }
+      function fallbackCopy(val) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = val;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, val.length);
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) {}
+      }
+
+      inp.addEventListener('input', runConvert);
+      modeEl.addEventListener('change', runConvert);
+      document.getElementById('btn-copy-inci').addEventListener('click', function () {
+        var btn = this;
+        safeCopyText(outEl.textContent || '').then(function () {
+          btn.textContent = 'Copied INCI ✓';
+          setTimeout(function () { btn.textContent = 'Copy INCI Text'; }, 1800);
+        });
+      });
+      var embedBtn = document.getElementById('btn-copy-embed');
+      var embedEl = document.getElementById('embed-snippet');
+      if (embedBtn && embedEl) {
+        embedBtn.addEventListener('click', function () {
+          safeCopyText(embedEl.textContent || '').then(function () {
+            embedBtn.textContent = 'Copied Embed ✓';
+            setTimeout(function () { embedBtn.textContent = 'Copy Embed Code'; }, 1800);
+          });
+        });
+      }
+
+      var SAMPLES = {
+        soap: { mode: 'saponified-inci', text: 'Olive Oil, Coconut Oil, Distilled Water, Shea Butter, Sodium Hydroxide, Castor Oil, Colloidal Oatmeal, Raw Honey, Lavender Essential Oil' },
+        tallow: { mode: 'leave-on', text: 'Beef Tallow, Jojoba Oil, Raw Honey, Beeswax, Vitamin E, Frankincense Essential Oil' },
+        lip: { mode: 'leave-on', text: 'Sweet Almond Oil, Beeswax, Shea Butter, Cocoa Butter, Vitamin E, Peppermint Essential Oil' },
+      };
+      document.querySelectorAll('.sample-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var s = SAMPLES[b.getAttribute('data-sample')];
+          if (!s) return;
+          inp.value = s.text;
+          modeEl.value = s.mode;
+          runConvert();
+        });
+      });
+
+      // Net Weight Calculator
+      var calcVal = document.getElementById('calc-val');
+      var calcUnit = document.getElementById('calc-unit');
+      var calcOut = document.getElementById('calc-out');
+      function updateCalc() {
+        var v = Math.max(0.01, Number(calcVal.value) || 0);
+        if (calcUnit.value === 'oz') {
+          var g = v < 1 ? (v * 28.3495).toFixed(2) : Math.round(v * 28.3495);
+          calcOut.textContent = 'Net Wt. ' + v + ' oz (' + g + ' g)';
+        } else if (calcUnit.value === 'floz') {
+          calcOut.textContent = v + ' fl oz (' + Math.round(v * 29.5735) + ' mL)';
+        } else {
+          calcOut.textContent = 'Net Wt. ' + (v / 28.3495).toFixed(2) + ' oz (' + v + ' g)';
+        }
+      }
+      calcVal.addEventListener('input', updateCalc);
+      calcUnit.addEventListener('change', updateCalc);
+
+      // Dictionary search
+      var searchInp = document.getElementById('inci-search');
+      if (searchInp) {
+        searchInp.addEventListener('input', function () {
+          var q = (searchInp.value || '').toLowerCase().trim();
+          document.querySelectorAll('#inci-tbody tr').forEach(function (tr) {
+            var txt = tr.getAttribute('data-search') || '';
+            tr.style.display = (!q || txt.indexOf(q) !== -1) ? '' : 'none';
+          });
+        });
+      }
+
+      runConvert();
+      updateCalc();
+    })();
+  </script>
+</BaseLayout>

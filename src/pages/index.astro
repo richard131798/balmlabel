@@ -1,0 +1,296 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { COSMETIC_PRODUCTS } from '../data/products';
+import { LABEL_SIZES } from '../data/sizes';
+import { COMPLIANCE_GUIDES } from '../data/compliance';
+
+const faqs = [
+  {
+    q: 'Do I need an account or monthly subscription to create soap or lip balm labels?',
+    a: 'No. BalmLabel runs 100% locally inside your browser with zero login. You can format INCI ingredients and download watermarked 300 DPI PDF previews free, or pay $9.90 once for unlimited clean multi-up Avery, cigar-band, and thermal sheets.',
+  },
+  {
+    q: 'Are BalmLabel templates formatted for FDA 21 CFR 701 and 2026 MoCRA rules?',
+    a: 'Yes. Every template includes dedicated zones for Product Identity, dual US/metric Net Quantity (lower 30% front face), descending-weight INCI ingredients, Batch/Lot code, and MoCRA adverse-event contact details.',
+  },
+  {
+    q: 'Which Avery, OnlineLabels, and thermal printer sizes are supported?',
+    a: 'BalmLabel exports exact 300 DPI print grids for 2"×8" and 1.5"×8.5" soap cigar bands, 0.15 oz lip balm tubes (OL1102 / Avery 94213), Avery 22806 (2"×2" square), Avery 22807 (2" round), Avery 5163 (2"×4" wrap), and 2"×3" direct thermal rolls.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: SITE.name,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Web',
+    url: SITE.url,
+    description: SITE.description,
+    offers: {
+      '@type': 'Offer',
+      price: '9.90',
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: SITE.productName,
+    sku: 'BALMLABEL-PRINT-PACK',
+    description: SITE.description,
+    image: `${SITE.url}/og-cover.png`,
+    brand: { '@type': 'Brand', name: SITE.name },
+    offers: {
+      '@type': 'Offer',
+      url: `${SITE.url}/studio/`,
+      price: '9.90',
+      priceCurrency: 'USD',
+      priceValidUntil: '2027-12-31',
+      availability: 'https://schema.org/InStock',
+      shippingDetails: {
+        '@type': 'OfferShippingDetails',
+        shippingRate: { '@type': 'MonetaryAmount', value: '0.00', currency: 'USD' },
+        shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US' },
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+          transitTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+        },
+      },
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        applicableCountry: 'US',
+        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+        merchantReturnDays: 14,
+        returnMethod: 'https://schema.org/ReturnByMail',
+        returnFees: 'https://schema.org/FreeReturn',
+      },
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="BalmLabel — Handmade Soap, Lip Balm & Skincare INCI Label Maker"
+  description={SITE.description}
+  jsonLd={jsonLd}
+>
+  <!-- Editorial Split Hero with Instant Clickable Label Specimen -->
+  <section class="border-b border-[#E5DFD5] bg-gradient-to-b from-[#FBF9F5] to-white">
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 grid gap-10 lg:grid-cols-12 items-center">
+      <div class="lg:col-span-7 space-y-5">
+        <div class="inline-flex items-center gap-2 rounded-full border border-[#D4CBB9] bg-white px-3.5 py-1 text-xs font-semibold text-[#1E4D40]">
+          <span>FDA 21 CFR 701 &amp; 2026 MoCRA Ready</span>
+          <span class="text-[#C47D3E]">·</span>
+          <span>Zero Monthly Subscription</span>
+        </div>
+        <h1 class="font-display text-4xl font-semibold tracking-tight text-[#1A2421] sm:text-5xl lg:text-[3.4rem] leading-[1.06]">
+          Print-Ready Soap Cigar Bands, Lip Balm &amp; Skincare Labels in Minutes
+        </h1>
+        <p class="max-w-2xl text-base leading-relaxed text-[#52605B]">
+          Convert common oils and butters into official <strong>INCI names</strong> in one click, auto-calculate dual <strong>oz / g</strong> net weight, and export exact <strong>300 DPI Avery, cigar-band &amp; thermal PDF sheets</strong> locally in your browser.
+        </p>
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a
+            href="/studio/"
+            class="rounded-xl bg-[#1E4D40] px-6 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[#15382E] transition"
+          >
+            Open 300 DPI Label Studio →
+          </a>
+          <a
+            href="/inci-converter/"
+            class="rounded-xl border border-[#CFC7B9] bg-white px-5 py-3.5 text-sm font-semibold text-[#1A2421] hover:bg-[#FBF9F5] transition"
+          >
+            Free INCI Converter
+          </a>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1 text-xs">
+          <span class="font-semibold text-[#7A8782] self-center">1-Click Starter Templates:</span>
+          <a href="/studio/?product=cold-process-soap" class="rounded-full border border-[#E5DFD5] bg-white px-3 py-1 font-medium hover:border-[#1E4D40] transition">Cold Process Soap →</a>
+          <a href="/studio/?product=tallow-balm" class="rounded-full border border-[#E5DFD5] bg-white px-3 py-1 font-medium hover:border-[#1E4D40] transition">Whipped Tallow Balm →</a>
+          <a href="/studio/?product=lip-balm-tube" class="rounded-full border border-[#E5DFD5] bg-white px-3 py-1 font-medium hover:border-[#1E4D40] transition">0.15 oz Lip Balm →</a>
+          <a href="/studio/?product=whipped-body-butter" class="rounded-full border border-[#E5DFD5] bg-white px-3 py-1 font-medium hover:border-[#1E4D40] transition">Body Butter →</a>
+        </div>
+        <div class="flex flex-wrap gap-x-6 gap-y-1.5 pt-1 text-xs font-medium text-[#52605B]">
+          <span>✓ 75+ Common → INCI Auto-Dictionary</span>
+          <span>✓ Avery 22806 / 22807 / 5163 / OL1102 / 2×8"</span>
+          <span>✓ Free Preview · {SITE.priceDisplay} One-Time Unlock</span>
+        </div>
+      </div>
+
+      <!-- Right: Clickable Apothecary Specimen Cards -->
+      <div class="lg:col-span-5 space-y-4">
+        <a
+          href="/studio/?product=cold-process-soap"
+          class="apothecary-card block rounded-2xl p-5 bg-[#FBF9F5]"
+        >
+          <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#C47D3E] mb-3">
+            <span>2" × 8" Soap Cigar Band Specimen</span>
+            <span class="text-[#1E4D40]">Edit Free →</span>
+          </div>
+          <div class="rounded-lg border-2 border-[#C47D3E]/70 bg-white p-4 grid grid-cols-12 gap-3 items-center shadow-xs">
+            <div class="col-span-3 border-r border-dashed border-[#DFD7C8] pr-2 text-[8px] leading-snug text-[#52605B]">
+              <div class="font-bold text-[#1E4D40] uppercase">Care</div>
+              Keep on draining dish.<br />Portland, OR<br />LOT 2612-A
+            </div>
+            <div class="col-span-5 text-center">
+              <div class="text-[8px] font-bold tracking-[0.16em] text-[#1E4D40]">MEADOW &amp; CEDAR</div>
+              <div class="mt-0.5 font-display text-sm font-semibold text-[#1A2421] leading-tight">Oatmeal &amp; Honey Bar Soap</div>
+              <div class="mt-1 font-mono-spec text-[9px] font-bold text-[#1A2421]">Net Wt. 4.5 oz (128 g)</div>
+            </div>
+            <div class="col-span-4 border-l border-dashed border-[#DFD7C8] pl-2 text-[7.5px] leading-snug text-[#52605B]">
+              <div class="font-bold text-[#1E4D40] uppercase">INCI</div>
+              Sodium Olivate, Sodium Cocoate, Aqua, Sodium Shea Butterate, Avena Sativa Flour, Mel.
+            </div>
+          </div>
+        </a>
+
+        <div class="grid grid-cols-2 gap-3.5">
+          <a href="/studio/?product=tallow-balm" class="apothecary-card block rounded-2xl p-4 text-center">
+            <div class="mx-auto flex h-28 w-28 flex-col items-center justify-center rounded-full border-2 border-[#C47D3E] bg-[#FBF9F5] p-2">
+              <span class="text-[7px] font-bold tracking-widest text-[#1E4D40]">BOTANICAL</span>
+              <span class="mt-0.5 font-display text-xs font-semibold leading-tight text-[#1A2421]">Whipped Tallow Balm</span>
+              <span class="mt-1 font-mono-spec text-[8px] text-[#52605B]">2.0 oz · 57 g</span>
+            </div>
+            <div class="mt-2.5 text-xs font-semibold text-[#1E4D40]">Avery 22807 2" Round →</div>
+          </a>
+          <a href="/studio/?product=lip-balm-tube" class="apothecary-card block rounded-2xl p-4 text-center flex flex-col justify-between">
+            <div class="mx-auto w-full rounded-md border-2 border-[#1E4D40]/70 bg-[#17211E] px-2.5 py-4 text-[#F7F3EA]">
+              <div class="text-[7px] uppercase tracking-widest text-[#E0B272]">HAND-POURED</div>
+              <div class="mt-0.5 font-display text-xs font-semibold">Peppermint Lip Balm</div>
+              <div class="mt-1 font-mono-spec text-[8px] text-[#C4BEB0]">Net Wt. 0.15 oz (4.25 g)</div>
+            </div>
+            <div class="mt-2.5 text-xs font-semibold text-[#1E4D40]">OL1102 Lip Tube →</div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 24 Pre-Filled Product Templates -->
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 class="font-display text-3xl font-semibold text-[#1A2421]">24 Pre-Filled Soap, Balm &amp; Skincare Templates</h2>
+        <p class="mt-1.5 text-sm text-[#52605B]">Each product preset loads exact INCI ingredients, FDA drug-claim guardrails, and recommended waterproof label stock.</p>
+      </div>
+      <a href="/products/" class="text-sm font-semibold text-[#1E4D40] hover:underline">View all 24 product guides →</a>
+    </div>
+    <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {COSMETIC_PRODUCTS.slice(0, 12).map((p) => (
+        <a href={`/products/${p.slug}/`} class="apothecary-card block rounded-xl p-4">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#C47D3E]">{p.category}</span>
+          <h3 class="mt-1 font-display text-lg font-semibold text-[#1A2421] leading-snug">{p.shortTitle}</h3>
+          <p class="mt-1.5 text-xs text-[#52605B] line-clamp-2">{p.uniqueIntro}</p>
+          <div class="mt-3 text-xs font-semibold text-[#1E4D40]">Specs &amp; Template →</div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 7 Supported Label & Cigar-Band Sizes -->
+  <section class="border-y border-[#E5DFD5] bg-white py-14">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 class="font-display text-3xl font-semibold text-[#1A2421]">Exact Avery, Cigar-Band &amp; Thermal Sheet Grids</h2>
+          <p class="mt-1.5 text-sm text-[#52605B]">Zero manual margin nudging—every PDF prints at 100% Actual Size on US Letter or 2×3" thermal rolls.</p>
+        </div>
+        <a href="/sizes/" class="text-sm font-semibold text-[#1E4D40] hover:underline">All 7 label size specs →</a>
+      </div>
+      <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {LABEL_SIZES.map((s) => (
+          <a href={`/sizes/${s.slug}/`} class="apothecary-card block rounded-xl p-4 bg-[#FBF9F5]">
+            <div class="font-mono-spec text-[11px] font-semibold text-[#C47D3E]">{s.dimensionsIn} · {s.labelsPerSheet}-Up</div>
+            <h3 class="mt-1 font-display text-base font-semibold text-[#1A2421]">{s.shortName}</h3>
+            <p class="mt-1 text-xs text-[#52605B] line-clamp-2">{s.bestFor}</p>
+            <div class="mt-2.5 text-xs font-semibold text-[#1E4D40]">Open Grid →</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FDA MoCRA & Compliance Hub -->
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 class="font-display text-3xl font-semibold text-[#1A2421]">2026 FDA MoCRA, INCI &amp; Export Compliance Checklists</h2>
+        <p class="mt-1.5 text-sm text-[#52605B]">Plain-English breakdowns of US FDA 21 CFR 701, MoCRA small-business exemptions, UK/EU CPNP &amp; Health Canada rules.</p>
+      </div>
+      <a href="/compliance/" class="text-sm font-semibold text-[#1E4D40] hover:underline">All compliance guides →</a>
+    </div>
+    <div class="mt-7 grid gap-4 md:grid-cols-3">
+      {COMPLIANCE_GUIDES.map((g) => (
+        <a href={`/compliance/${g.slug}/`} class="apothecary-card block rounded-xl p-5">
+          <span class="rounded-full bg-[#EDF5F2] px-2.5 py-0.5 text-[10px] font-semibold text-[#1E4D40]">{g.badge}</span>
+          <h3 class="mt-2.5 font-display text-xl font-semibold text-[#1A2421] leading-snug">{g.shortTitle}</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#52605B]">{g.summary}</p>
+          <div class="mt-3 text-xs font-semibold text-[#1E4D40]">Read Checklist →</div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Transparent One-Time Pricing + FAQs -->
+  <section class="border-t border-[#E5DFD5] bg-white py-14">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 space-y-12">
+      <div class="grid gap-6 sm:grid-cols-2">
+        <div class="rounded-2xl border border-[#E5DFD5] bg-[#FBF9F5] p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="font-display text-2xl font-semibold text-[#1A2421]">Free Studio &amp; INCI Tool</h3>
+            <div class="mt-2 font-display text-4xl font-bold text-[#1A2421]">$0</div>
+            <ul class="mt-4 space-y-2 text-xs sm:text-sm text-[#52605B]">
+              <li>✓ Unlimited Common → INCI conversions (75+ ingredients)</li>
+              <li>✓ All 24 soap, balm &amp; skincare templates</li>
+              <li>✓ Download watermarked 300 DPI proof sheets to test print alignment</li>
+            </ul>
+          </div>
+          <a href="/studio/" class="mt-6 block rounded-xl border border-[#1E4D40] py-2.5 text-center text-xs font-semibold text-[#1E4D40] hover:bg-white">
+            Start Free Preview →
+          </a>
+        </div>
+        <div class="rounded-2xl border-2 border-[#1E4D40] bg-white p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="rounded-full bg-[#EDF5F2] px-2.5 py-0.5 text-[11px] font-semibold text-[#1E4D40]">One-Time · Zero Subscription</span>
+            <h3 class="mt-2 font-display text-2xl font-semibold text-[#1A2421]">300 DPI Print Pack</h3>
+            <div class="mt-2 font-display text-4xl font-bold text-[#1E4D40]">{SITE.priceDisplay}</div>
+            <ul class="mt-4 space-y-2 text-xs sm:text-sm text-[#3A4743]">
+              <li>✓ <strong>Watermark-free 300 DPI Multi-Up PDFs</strong> (Avery, OL1102, Cigar Band &amp; Thermal)</li>
+              <li>✓ <strong>Single 300 DPI PNG</strong> exports for commercial printers</li>
+              <li>✓ <strong>Unlimited scents, batches &amp; edits</strong> forever + 14-day refund</li>
+            </ul>
+          </div>
+          <a href="/studio/" class="mt-6 block rounded-xl bg-[#1E4D40] py-2.5 text-center text-xs font-semibold text-white hover:bg-[#15382E]">
+            Design &amp; Unlock ({SITE.priceDisplay}) →
+          </a>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <h2 class="font-display text-2xl font-semibold text-[#1A2421]">Frequently Asked Questions</h2>
+        <div class="space-y-3">
+          {faqs.map((f) => (
+            <div class="rounded-xl border border-[#E5DFD5] bg-[#FBF9F5] p-4">
+              <h3 class="text-sm font-semibold text-[#1A2421]">{f.q}</h3>
+              <p class="mt-1 text-xs leading-relaxed text-[#52605B]">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

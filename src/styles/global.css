@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-linen: #FBF9F5;
+    --bg-card: #FFFFFF;
+    --ink-deep: #1A2421;
+    --ink-muted: #52605B;
+    --accent-eucalyptus: #1E4D40;
+    --accent-eucalyptus-dark: #15382E;
+    --accent-clay: #C47D3E;
+    --border-linen: #E5DFD5;
+  }
+
+  html {
+    background-color: var(--bg-linen);
+    color: var(--ink-deep);
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Fraunces', Georgia, Cambria, serif;
+  }
+
+  code, pre, .font-mono-spec {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+.apothecary-card {
+  background: #FFFFFF;
+  border: 1px solid #E5DFD5;
+  box-shadow: 0 1px 2px rgba(26, 36, 33, 0.04);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.apothecary-card:hover {
+  border-color: #C7BFA9;
+  box-shadow: 0 10px 28px rgba(30, 77, 64, 0.07);
+}

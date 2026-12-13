@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "name": "balmlabel",
+  "display_name": "BalmLabel — FDA 21 CFR 701 & MoCRA INCI Converter",
+  "description": "Free public read-only API for AI agents to convert common handmade soap, lip balm, tallow balm, and skincare ingredients into official FDA/EU INCI names.",
+  "homepage": "https://balmlabel.com/",
+  "llms_txt": "https://balmlabel.com/llms.txt",
+  "auth": "none",
+  "tools": [
+    {
+      "name": "convert_cosmetic_ingredients_to_inci",
+      "description": "Convert a comma-separated list of common skincare or soapmaking ingredients into compliant FDA 21 CFR 701 / EU INCI declarations.",
+      "method": "GET",
+      "endpoint": "https://balmlabel.com/api/public/inci",
+      "parameters": {
+        "ingredients": "Required comma-separated common ingredient names (e.g. olive oil, shea butter, beeswax, lavender oil)",
+        "mode": "Optional mode: leave-on (default), saponified-inci (cold-process soap salts), or saponified-common"
+      }
+    },
+    {
+      "name": "search_inci_ingredient_database",
+      "description": "Search 70+ common soapmaking and indie skincare ingredients with both leave-on and saponified INCI names.",
+      "method": "GET",
+      "endpoint": "https://balmlabel.com/api/public/ingredients",
+      "parameters": {
+        "q": "Optional search keyword (e.g. tallow, shea, olive, beeswax)"
+      }
+    }
+  ]
+}

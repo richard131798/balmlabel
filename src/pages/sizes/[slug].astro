@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { LABEL_SIZES, type LabelSizeSpec } from '../../data/sizes';
+
+export function getStaticPaths() {
+  return LABEL_SIZES.map((size) => ({
+    params: { slug: size.slug },
+    props: { size },
+  }));
+}
+
+const { size } = Astro.props as { size: LabelSizeSpec };
+const others = LABEL_SIZES.filter((s) => s.slug !== size.slug);
+const isLipBalmOl1102 = size.slug === 'lip-balm-tube-ol1102';
+const studioHref = isLipBalmOl1102
+  ? '/studio/?product=lip-balm-tube&size=lip-balm-tube-ol1102'
+  : `/studio/?size=${size.slug}`;
+const seoTitle = isLipBalmOl1102
+  ? '2.125" x 1.6875" Lip Balm Labels — Free OL1102 Template'
+  : `${size.shortName} Printable Template & Sheet Spec`;
+const seoDesc = isLipBalmOl1102
+  ? 'Free 2.125" x 1.6875" lip balm label template (OnlineLabels OL1102 / Avery 94213, 12-up). Design 300 DPI FDA-compliant 0.15 oz tube labels in your browser.'
+  : `Download 300 DPI ${size.name} PDFs (${size.dimensionsIn} / ${size.dimensionsMm}, ${size.labelsPerSheet}-up). Compatible with ${size.compatibleSkus.slice(0, 65)}.`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Label Sizes', item: `${SITE.url}/sizes/` },
+      { '@type': 'ListItem', position: 3, name: size.shortName, item: `${SITE.url}/sizes/${size.slug}/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: size.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={seoTitle} description={seoDesc} jsonLd={jsonLd}>
+  <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-10">
+    <div>
+      <nav class="text-xs text-[#7A8782] mb-4">
+        <a href="/" class="hover:underline">Home</a> / <a href="/sizes/" class="hover:underline">Label Sizes</a> / <span>{size.shortName}</span>
+      </nav>
+      <span class="rounded-full bg-[#EDF5F2] px-3 py-0.5 text-xs font-mono-spec font-semibold text-[#1E4D40]">
+        {size.dimensionsIn} · {size.dimensionsMm} · {size.labelsPerSheet}-Up
+      </span>
+      <h1 class="mt-3 font-display text-3xl font-semibold text-[#1A2421] sm:text-5xl">
+        {isLipBalmOl1102 ? '2.125" x 1.6875" Lip Balm Tube Labels (OL1102 · 12-Up)' : size.name}
+      </h1>
+      <p class="mt-3 max-w-3xl text-base leading-relaxed text-[#52605B]">{size.uniqueIntro}</p>
+      <div class="mt-5 rounded-2xl border-2 border-[#1E4D40]/20 bg-[#EDF5F2] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="font-mono-spec text-[11px] font-bold uppercase tracking-wider text-[#1E4D40]">
+            {isLipBalmOl1102 ? 'OnlineLabels OL1102 · Avery 94213 · 12-Up US Letter' : `${size.dimensionsIn} · ${size.labelsPerSheet}-Up Calibrated Grid`}
+          </div>
+          <p class="text-sm font-semibold text-[#1A2421]">
+            {isLipBalmOl1102
+              ? 'Launch the 300 DPI Label Studio pre-set to 2.125" x 1.6875" (0.15 oz lip balm tube).'
+              : `Launch the 300 DPI Label Studio pre-set to ${size.shortName}.`}
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <a
+            href={studioHref}
+            class="rounded-xl bg-[#1E4D40] px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#15382E] transition"
+          >
+            {isLipBalmOl1102 ? 'Design 2.125" x 1.6875" Label Now →' : `Open ${size.shortName} in 300 DPI Studio →`}
+          </a>
+          <a href="/inci-converter/" class="rounded-xl border border-[#CFC7B9] bg-white px-4 py-3.5 text-sm font-semibold text-[#1A2421] hover:bg-[#FBF9F5]">
+            Convert INCI First
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-[#E5DFD5] bg-white p-6 overflow-x-auto">
+      <h2 class="font-display text-2xl font-semibold text-[#1A2421]">Exact Sheet &amp; Die-Cut Alignment Specs</h2>
+      <table class="mt-4 w-full text-left text-xs border-collapse">
+        <tbody class="divide-y divide-[#F0ECE4] text-[#3A4743]">
+          <tr><th class="py-2.5 pr-4 font-semibold text-[#1A2421] w-52">Finished Label Size</th><td class="py-2.5 font-mono-spec">{size.dimensionsIn} ({size.dimensionsMm})</td></tr>
+          <tr><th class="py-2.5 pr-4 font-semibold text-[#1A2421]">Sheet Format &amp; Grid</th><td class="py-2.5">{size.sheetName} · {size.cols} col × {size.rows} rows ({size.labelsPerSheet} labels/sheet)</td></tr>
+          <tr><th class="py-2.5 pr-4 font-semibold text-[#1A2421]">Top / Left Margins</th><td class="py-2.5 font-mono-spec">Top {size.marginTopIn}" · Left {size.marginLeftIn}" · Pitch {size.pitchXIn}" × {size.pitchYIn}"</td></tr>
+          <tr><th class="py-2.5 pr-4 font-semibold text-[#1A2421]">Compatible SKUs</th><td class="py-2.5">{size.compatibleSkus}</td></tr>
+          <tr><th class="py-2.5 pr-4 font-semibold text-[#1A2421]">Best Containers</th><td class="py-2.5">{size.bestFor}</td></tr>
+          <tr><th class="py-2.5 pr-4 font-semibold text-[#1A2421]">Recommended Stock</th><td class="py-2.5">{size.recommendedStock}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rounded-2xl border border-[#E5DFD5] bg-[#FBF9F5] p-6 space-y-3">
+      <h2 class="font-display text-2xl font-semibold text-[#1A2421]">Home &amp; Copy-Shop Printing Tips</h2>
+      <ul class="space-y-2.5 text-sm text-[#3A4743]">
+        {size.printTips.map((tip) => (
+          <li>• {tip}</li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="rounded-2xl border border-[#E5DFD5] bg-white p-6 space-y-4">
+      <h2 class="font-display text-2xl font-semibold text-[#1A2421]">Frequently Asked Questions</h2>
+      <div class="space-y-3">
+        {size.faqs.map((f) => (
+          <div>
+            <h3 class="text-sm font-semibold text-[#1A2421]">{f.q}</h3>
+            <p class="mt-1 text-xs leading-relaxed text-[#52605B]">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="border-t border-[#E5DFD5] pt-8">
+      <h2 class="font-display text-2xl font-semibold text-[#1A2421] mb-4">Compare Other Label Sizes</h2>
+      <div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        {others.map((o) => (
+          <a href={`/sizes/${o.slug}/`} class="apothecary-card block rounded-xl p-4">
+            <div class="font-mono-spec text-[11px] font-semibold text-[#C47D3E]">{o.dimensionsIn} · {o.labelsPerSheet}-Up</div>
+            <div class="mt-1 font-display text-lg font-semibold text-[#1A2421]">{o.shortName}</div>
+            <div class="mt-1 text-xs text-[#52605B] line-clamp-2">{o.bestFor}</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

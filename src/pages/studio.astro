@@ -1,0 +1,1233 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { COSMETIC_PRODUCTS } from '../data/products';
+import { LABEL_SIZES } from '../data/sizes';
+import { INCI_DATABASE } from '../data/inci';
+
+const studioFaqs = [
+  {
+    q: 'Are my soap recipes and INCI formulas uploaded to a server?',
+    a: 'No. BalmLabel renders all 300 DPI multi-up PDF sheets and PNG proofs locally in your browser. Drafts save to your device storage only unless you choose to email yourself a resume link.',
+  },
+  {
+    q: 'Which Avery, OnlineLabels, and thermal sizes are supported?',
+    a: 'The studio exports calibrated 300 DPI grids for Avery 22806 (2" square), Avery 22807 (2" round), Avery 5163 (2" × 4"), OnlineLabels OL1102 (0.15 oz lip balm tubes), 2" × 8" and 1.5" × 8.5" soap cigar bands, and 2" × 3" thermal rolls.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Label Studio', item: `${SITE.url}/studio/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'BalmLabel 300 DPI Soap & Skincare Label Studio',
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Web',
+    url: `${SITE.url}/studio/`,
+    offers: {
+      '@type': 'Offer',
+      price: '9.90',
+      priceCurrency: 'USD',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: studioFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Soap, Lip Balm & Skincare Label Studio (300 DPI PDF)"
+  description="Design FDA 21 CFR 701 & MoCRA compliant soap cigar bands, 0.15 oz lip balm tube labels, tallow balm jar stickers & thermal rolls locally in your browser."
+  pageType="tool"
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+    <!-- Top Bar -->
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5DFD5] bg-white px-5 py-3.5 shadow-2xs">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="rounded-full bg-[#EDF5F2] px-2.5 py-0.5 text-[11px] font-semibold text-[#1E4D40]">
+            FDA 21 CFR 701 · MoCRA Ready
+          </span>
+          <span class="text-[11px] text-[#7A8782]">100% Private In-Browser · Zero Account</span>
+        </div>
+        <h1 class="mt-1 font-display text-2xl font-semibold text-[#1A2421]">
+          BalmLabel 300 DPI Label &amp; Cigar-Band Studio
+        </h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btn-preview-pdf"
+          type="button"
+          class="cursor-pointer rounded-xl border border-[#CFC7B9] bg-white px-4 py-2 text-xs font-semibold text-[#1A2421] hover:bg-[#FBF9F5] transition"
+        >
+          Free Preview PDF
+        </button>
+        <button
+          id="btn-enter-code-top"
+          type="button"
+          class="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-medium text-[#52605B] underline hover:text-[#1A2421]"
+        >
+          Enter Code
+        </button>
+        <button
+          id="btn-print-pdf"
+          type="button"
+          class="cursor-pointer rounded-xl bg-[#1E4D40] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#15382E] transition"
+        >
+          Export 300 DPI Sheet ({SITE.priceDisplay})
+        </button>
+      </div>
+    </div>
+
+    <!-- Unlocked Status Banner -->
+    <div
+      id="unlocked-banner"
+      class="mb-5 hidden flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 px-5 py-3 text-xs text-emerald-950"
+    >
+      <span class="font-semibold">
+        ✓ 300 DPI Print Pack Unlocked — Unlimited clean multi-up Avery, Cigar-Band &amp; Thermal PDF + PNG exports active on this browser.
+      </span>
+      <div class="flex flex-wrap gap-2">
+        <button
+          id="btn-export-clean-pdf"
+          type="button"
+          class="cursor-pointer rounded-lg bg-[#1E4D40] px-3.5 py-1.5 font-semibold text-white hover:bg-[#15382E]"
+        >
+          Download Multi-Up 300 DPI PDF
+        </button>
+        <button
+          id="btn-export-clean-png"
+          type="button"
+          class="cursor-pointer rounded-lg border border-[#1E4D40] bg-white px-3.5 py-1.5 font-semibold text-[#1E4D40] hover:bg-[#EDF5F2]"
+        >
+          Download Single 300 DPI PNG
+        </button>
+      </div>
+    </div>
+
+    <!-- Preset Loaded Banner -->
+    <div
+      id="preset-banner"
+      class="mb-4 hidden items-center justify-between gap-3 rounded-xl border border-[#C7DFD7] bg-[#EDF5F2] px-4 py-2.5 text-xs text-[#15382E]"
+    >
+      <span id="preset-banner-text"></span>
+      <button id="btn-close-preset-banner" type="button" class="cursor-pointer font-bold text-[#1E4D40] hover:opacity-70">✕</button>
+    </div>
+
+    <!-- Main Workspace: Mobile-First Live Preview (order-first lg:order-none) -->
+    <div class="grid gap-6 lg:grid-cols-12 items-start">
+      <!-- Right on Desktop, First on Mobile: Live 300 DPI Preview -->
+      <div class="order-first lg:order-last lg:col-span-6 lg:sticky lg:top-20 space-y-4">
+        <div class="rounded-2xl border border-[#E5DFD5] bg-white p-5 shadow-xs">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#C47D3E]">Live 300 DPI Proof</span>
+              <div id="size-spec-pill" class="text-xs font-medium text-[#52605B]">2.0" × 8.0" · 4-Up US Letter</div>
+            </div>
+            <span class="rounded-full bg-[#FBF9F5] border border-[#E5DFD5] px-2.5 py-1 text-[11px] text-[#52605B]">
+              Click label to edit text
+            </span>
+          </div>
+
+          <!-- Compliance Readiness Pills -->
+          <div id="compliance-bar" class="mb-3 flex flex-wrap gap-1.5 text-[11px]">
+            <span id="chk-identity" class="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-medium text-emerald-900">✓ Identity</span>
+            <span id="chk-netwt" class="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-medium text-emerald-900">✓ Dual oz/g</span>
+            <span id="chk-inci" class="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-medium text-emerald-900">✓ INCI Panel</span>
+            <span id="chk-mocra" class="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-medium text-emerald-900">✓ MoCRA Contact</span>
+          </div>
+
+          <div class="flex items-center justify-center rounded-xl border border-[#EBE5DA] bg-[#F3EFE7] p-4 sm:p-6 min-h-[260px]">
+            <canvas
+              id="labelCanvas"
+              title="Click preview to focus label title input"
+              class="max-h-[420px] max-w-full cursor-pointer rounded-xs shadow-md transition hover:ring-2 hover:ring-[#1E4D40]/40"
+            ></canvas>
+          </div>
+
+          <!-- Style Theme Picker right under preview -->
+          <div class="mt-4">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-xs font-semibold text-[#1A2421]">Apothecary Visual Theme</span>
+              <span class="text-[11px] text-[#7A8782]">Thermal printer? Pick Minimal Apothecary</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="theme-picker">
+              <button type="button" data-theme="linen" class="theme-btn cursor-pointer rounded-xl border-2 border-[#1E4D40] bg-[#FBF9F5] px-3 py-2 text-left text-xs font-semibold text-[#1E4D40]">
+                Botanical Linen
+              </button>
+              <button type="button" data-theme="minimal" class="theme-btn cursor-pointer rounded-xl border border-[#E5DFD5] bg-white px-3 py-2 text-left text-xs font-semibold text-[#141414]">
+                Minimal Thermal
+              </button>
+              <button type="button" data-theme="kraft" class="theme-btn cursor-pointer rounded-xl border border-[#E5DFD5] bg-[#EDE2D0] px-3 py-2 text-left text-xs font-semibold text-[#3A2B1F]">
+                Warm Kraft
+              </button>
+              <button type="button" data-theme="noir" class="theme-btn cursor-pointer rounded-xl border border-[#E5DFD5] bg-[#17211E] px-3 py-2 text-left text-xs font-semibold text-[#F5EFE4]">
+                Noir Botanical
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#F0ECE4] pt-3 text-xs text-[#52605B]">
+            <span>Print Tip: Set printer scale to <strong>100% Actual Size</strong> (never Fit to Page).</span>
+            <a href="/sizes/" class="font-semibold text-[#1E4D40] underline">Sheet Grid Specs ↗</a>
+          </div>
+        </div>
+
+        <!-- Optional Free Draft Backup Strip -->
+        <div class="rounded-2xl border border-[#E5DFD5] bg-white p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-semibold text-[#1A2421]">Save Draft Link to Email (Free)</div>
+              <div class="text-[11px] text-[#7A8782]">Reopen this exact formula &amp; layout on your print computer — zero signup.</div>
+            </div>
+            <div class="flex flex-1 sm:flex-initial items-center gap-2 min-w-[220px]">
+              <input
+                id="inp-draft-email"
+                type="email"
+                placeholder="you@studio.com"
+                class="flex-1 rounded-lg border border-[#D8D1C4] bg-[#FBF9F5] px-3 py-1.5 text-xs focus:border-[#1E4D40] focus:bg-white focus:outline-none"
+              />
+              <button
+                id="btn-send-draft"
+                type="button"
+                class="cursor-pointer rounded-lg bg-[#1A2421] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1E4D40] whitespace-nowrap"
+              >
+                Send Link
+              </button>
+            </div>
+          </div>
+          <p id="draft-email-status" class="mt-1.5 text-[11px] font-medium text-[#1E4D40]"></p>
+        </div>
+      </div>
+
+      <!-- Left on Desktop: Controls -->
+      <div class="lg:col-span-6 space-y-5">
+        <div class="rounded-2xl border border-[#E5DFD5] bg-white p-5 sm:p-6 shadow-xs space-y-5">
+          <!-- Step 1: Product Preset & Size -->
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="sel-product" class="block text-xs font-semibold text-[#1A2421] mb-1.5">
+                1. Load Product Preset (24 Templates)
+              </label>
+              <select
+                id="sel-product"
+                class="w-full rounded-xl border border-[#D8D1C4] bg-[#FBF9F5] px-3 py-2.5 text-xs font-semibold text-[#1A2421] focus:border-[#1E4D40] focus:bg-white focus:outline-none"
+              >
+                {COSMETIC_PRODUCTS.map((p) => (
+                  <option value={p.slug}>{p.shortTitle} ({p.classification.includes('Soap') ? 'Soap' : 'Cosmetic'})</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label for="sel-size" class="block text-xs font-semibold text-[#1A2421] mb-1.5">
+                2. Label / Cigar-Band Sheet Size
+              </label>
+              <select
+                id="sel-size"
+                class="w-full rounded-xl border border-[#D8D1C4] bg-[#FBF9F5] px-3 py-2.5 text-xs font-semibold text-[#1A2421] focus:border-[#1E4D40] focus:bg-white focus:outline-none"
+              >
+                {LABEL_SIZES.map((s) => (
+                  <option value={s.slug}>{s.shortName} ({s.labelsPerSheet}-up)</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <!-- Step 2: Brand & Front Panel -->
+          <div class="border-t border-[#F0ECE4] pt-4 space-y-3.5">
+            <h2 class="font-display text-lg font-semibold text-[#1A2421]">Front Panel (Principal Display Panel)</h2>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label for="inp-brand" class="block text-xs font-semibold text-[#52605B] mb-1">Brand / Apothecary Name</label>
+                <input id="inp-brand" type="text" value="MEADOW & CEDAR BOTANICALS" class="w-full rounded-xl border border-[#D8D1C4] px-3 py-2 text-sm focus:border-[#1E4D40] focus:outline-none" />
+              </div>
+              <div>
+                <label for="inp-title" class="block text-xs font-semibold text-[#52605B] mb-1">Product Identity (Required)</label>
+                <input id="inp-title" type="text" value="Oatmeal & Honey Bar Soap" class="w-full rounded-xl border border-[#D8D1C4] px-3 py-2 text-sm focus:border-[#1E4D40] focus:outline-none" />
+              </div>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-3">
+              <div class="sm:col-span-1">
+                <label for="inp-subtitle" class="block text-xs font-semibold text-[#52605B] mb-1">Scent / Batch Subtitle</label>
+                <input id="inp-subtitle" type="text" value="Cold Process · Small Batch" class="w-full rounded-xl border border-[#D8D1C4] px-3 py-2 text-xs focus:border-[#1E4D40] focus:outline-none" />
+              </div>
+              <div>
+                <label for="inp-net-oz" class="block text-xs font-semibold text-[#52605B] mb-1">Net Quantity (oz)</label>
+                <input id="inp-net-oz" type="number" step="0.05" min="0.05" value="4.5" class="w-full rounded-xl border border-[#D8D1C4] px-3 py-2 text-xs font-mono-spec focus:border-[#1E4D40] focus:outline-none" />
+              </div>
+              <div>
+                <label for="sel-unit-type" class="block text-xs font-semibold text-[#52605B] mb-1">Measure Type</label>
+                <select id="sel-unit-type" class="w-full rounded-xl border border-[#D8D1C4] bg-[#FBF9F5] px-2.5 py-2 text-xs font-medium">
+                  <option value="weight">Solid / Balm (Net Wt oz / g)</option>
+                  <option value="fluid">Liquid Oil / Lotion (fl oz / mL)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Ingredients + 1-Click Common-to-INCI Converter -->
+          <div class="border-t border-[#F0ECE4] pt-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="inp-ingredients" class="font-display text-lg font-semibold text-[#1A2421]">
+                Ingredients (FDA 21 CFR 701.3 INCI)
+              </label>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <select id="sel-inci-mode" class="rounded-lg border border-[#D8D1C4] bg-[#FBF9F5] px-2 py-1 text-[11px] font-semibold text-[#1A2421]">
+                  <option value="leave-on">Leave-On INCI</option>
+                  <option value="saponified-inci">Soap Saponified INCI</option>
+                  <option value="saponified-common">Saponified Common</option>
+                </select>
+                <button
+                  id="btn-convert-inci"
+                  type="button"
+                  class="cursor-pointer rounded-lg bg-[#C47D3E] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#AA6A31] transition"
+                >
+                  ✨ Auto-Convert to INCI
+                </button>
+              </div>
+            </div>
+            <textarea
+              id="inp-ingredients"
+              rows="4"
+              placeholder="Type common names (e.g., Olive Oil, Shea Butter, Beeswax, Lavender Essential Oil) then click Auto-Convert to INCI..."
+              class="w-full rounded-xl border border-[#D8D1C4] px-3 py-2 text-xs leading-relaxed focus:border-[#1E4D40] focus:outline-none"
+            ></textarea>
+            <p id="inci-convert-msg" class="text-[11px] text-[#52605B]">
+              Tip: List ingredients above 1% in descending order by weight. Click <strong>Auto-Convert to INCI</strong> anytime.
+            </p>
+          </div>
+
+          <!-- Step 4: Directions, MoCRA Contact & Batch Code -->
+          <div class="border-t border-[#F0ECE4] pt-4 space-y-3">
+            <h2 class="font-display text-lg font-semibold text-[#1A2421]">Directions, Batch Code &amp; MoCRA Contact</h2>
+            <div>
+              <label for="inp-directions" class="block text-xs font-semibold text-[#52605B] mb-1">Directions / Caution</label>
+              <textarea
+                id="inp-directions"
+                rows="2"
+                class="w-full rounded-xl border border-[#D8D1C4] px-3 py-2 text-xs leading-relaxed focus:border-[#1E4D40] focus:outline-none"
+              ></textarea>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label for="inp-maker" class="block text-xs font-semibold text-[#52605B] mb-1">Made By · City, State ZIP</label>
+                <input id="inp-maker" type="text" value="Made by Meadow & Cedar · Portland, OR 97205" class="w-full rounded-xl border border-[#D8D1C4] px-3 py-2 text-xs focus:border-[#1E4D40] focus:outline-none" />
+              </div>
+              <div>
+                <label for="inp-contact" class="block text-xs font-semibold text-[#52605B] mb-1">MoCRA Adverse-Event Contact</label>
+                <input id="inp-contact" type="text" value="care@meadowcedar.com" class="w-full rounded-xl border border-[#D8D1C4] px-3 py-2 text-xs focus:border-[#1E4D40] focus:outline-none" />
+              </div>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label for="inp-batch" class="block text-xs font-semibold text-[#52605B] mb-1">Batch / Lot Code</label>
+                <input id="inp-batch" type="text" value="LOT 2612-A" class="w-full rounded-xl border border-[#D8D1C4] px-3 py-2 text-xs font-mono-spec focus:border-[#1E4D40] focus:outline-none" />
+              </div>
+              <div>
+                <label for="inp-pao" class="block text-xs font-semibold text-[#52605B] mb-1">Shelf Life / PAO (Optional)</label>
+                <input id="inp-pao" type="text" value="12M · External Use Only" class="w-full rounded-xl border border-[#D8D1C4] px-3 py-2 text-xs focus:border-[#1E4D40] focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Action Row -->
+          <div class="border-t border-[#F0ECE4] pt-4 flex flex-wrap items-center justify-between gap-3">
+            <button
+              id="btn-preview-pdf-bottom"
+              type="button"
+              class="cursor-pointer rounded-xl border border-[#CFC7B9] bg-white px-4 py-2.5 text-xs font-semibold text-[#1A2421] hover:bg-[#FBF9F5]"
+            >
+              Download Free Preview PDF
+            </button>
+            <button
+              id="btn-print-pdf-bottom"
+              type="button"
+              class="cursor-pointer rounded-xl bg-[#1E4D40] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-[#15382E] transition"
+            >
+              Unlock 300 DPI Print Sheet ({SITE.priceDisplay}) →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Supported Print Specs & Quick References -->
+    <div class="mt-10 rounded-2xl border border-[#E5DFD5] bg-white p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-xl font-semibold text-[#1A2421]">Calibrated 300 DPI Sheet &amp; Roll Specs</h2>
+          <p class="mt-0.5 text-xs text-[#52605B]">Print exported PDFs at 100% scale ("Actual Size") on US Letter or 2" × 3" thermal stock.</p>
+        </div>
+        <div class="flex flex-wrap gap-3 text-xs font-semibold text-[#1E4D40]">
+          <a href="/inci-converter/" class="underline hover:text-[#15382E]">INCI Converter</a>
+          <a href="/products/" class="underline hover:text-[#15382E]">24 Product Presets</a>
+          <a href="/sizes/" class="underline hover:text-[#15382E]">Full Size Guide</a>
+          <a href="/compliance/" class="underline hover:text-[#15382E]">FDA &amp; MoCRA Rules</a>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[#E5DFD5] text-[#52605B]">
+              <th class="py-2 pr-4 font-semibold">Template Size</th>
+              <th class="py-2 pr-4 font-semibold">Dimensions</th>
+              <th class="py-2 pr-4 font-semibold">Sheet Layout</th>
+              <th class="py-2 font-semibold">Labels / Sheet</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#F0ECE4] text-[#1A2421]">
+            {LABEL_SIZES.slice(0, 6).map((sz) => (
+              <tr>
+                <td class="py-2 pr-4 font-semibold"><a href={`/sizes/${sz.slug}/`} class="hover:text-[#1E4D40] hover:underline">{sz.shortName}</a></td>
+                <td class="py-2 pr-4 font-mono">{sz.dimensionsIn}</td>
+                <td class="py-2 pr-4">{sz.sheetName}</td>
+                <td class="py-2">{sz.labelsPerSheet}-up</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="grid gap-4 border-t border-[#F0ECE4] pt-4 sm:grid-cols-2">
+        {studioFaqs.map((f) => (
+          <div class="space-y-1">
+            <h3 class="text-xs font-semibold text-[#1A2421]">{f.q}</h3>
+            <p class="text-xs leading-relaxed text-[#52605B]">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Checkout / Unlock Modal -->
+  <div id="unlock-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-lg rounded-2xl border border-[#E5DFD5] bg-white p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#C47D3E]">One-Time Purchase · Zero Subscription</span>
+          <h2 class="mt-0.5 font-display text-2xl font-semibold text-[#1A2421]">
+            Unlock 300 DPI Print-Ready Sheets
+          </h2>
+        </div>
+        <button id="btn-close-modal" type="button" class="cursor-pointer rounded-lg p-1.5 text-[#52605B] hover:bg-[#FBF9F5]">✕</button>
+      </div>
+
+      <div id="paid-return-banner" class="hidden rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-950">
+        ✓ <strong>Payment received!</strong> Enter your checkout email or unlock code below to activate unlimited 300 DPI downloads right now.
+      </div>
+
+      <ul class="space-y-1.5 text-xs sm:text-sm text-[#3A4743]">
+        <li>✓ <strong>Watermark-free 300 DPI Multi-Up PDFs</strong> — exact Avery 22806, 22807, 5163, OL1102 lip balm, 2×8" cigar band &amp; 2×3" thermal grids</li>
+        <li>✓ <strong>Single High-Res 300 DPI PNG</strong> for upload to StickerMule, OnlineLabels or Vistaprint</li>
+        <li>✓ <strong>Unlimited edits, scents &amp; batch codes</strong> — pay once, keep using forever</li>
+        <li>✓ <strong>14-day full refund guarantee</strong></li>
+      </ul>
+
+      <div class="rounded-xl border border-[#E5DFD5] bg-[#FBF9F5] p-4 space-y-2.5">
+        <a
+          id="btn-checkout-link"
+          href="https://payhip.com/b/zKo18"
+          target="_blank"
+          rel="noopener"
+          class="block w-full rounded-xl bg-[#1E4D40] py-3 text-center text-sm font-semibold text-white shadow-xs hover:bg-[#15382E] transition"
+        >
+          Unlock Forever — <span id="modal-price">{SITE.priceDisplay}</span> One-Time →
+        </a>
+        <p id="checkout-unconfigured-note" class="hidden text-center text-xs text-amber-800">
+          Checkout link is being updated — email <a href={`mailto:${SITE.email}`} class="underline">{SITE.email}</a> if needed.
+        </p>
+      </div>
+
+      <div class="border-t border-[#F0ECE4] pt-4 space-y-2">
+        <label for="inp-unlock-code" class="block text-xs font-semibold text-[#1A2421]">
+          Already paid? Enter your checkout email or unlock code:
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="inp-unlock-code"
+            type="text"
+            placeholder="you@example.com or BL-XXXX"
+            class="flex-1 rounded-xl border border-[#D8D1C4] px-3 py-2 text-xs focus:border-[#1E4D40] focus:outline-none"
+          />
+          <button
+            id="btn-verify-unlock"
+            type="button"
+            class="cursor-pointer rounded-xl bg-[#1A2421] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E4D40]"
+          >
+            Unlock
+          </button>
+        </div>
+        <p id="unlock-msg" class="text-xs font-medium text-[#52605B]"></p>
+      </div>
+    </div>
+  </div>
+
+  <script
+    id="balmlabel-boot"
+    type="application/json"
+    set:html={JSON.stringify({ products: COSMETIC_PRODUCTS, sizes: LABEL_SIZES, inciDb: INCI_DATABASE }).replace(/</g, '\\u003c')}
+  />
+
+  <script>
+    import { jsPDF } from 'jspdf';
+    import {
+      wireCheckoutLink,
+      verifyUnlockCode,
+      consumeHashUnlockCode,
+      decodeDraftBase64Url,
+      sendDraftEmail,
+      trackEvent,
+    } from '../lib/checkout-client';
+
+    interface Product {
+      slug: string;
+      shortTitle: string;
+      defaultSizeSlug: string;
+      defaultNetWeightOz: number;
+      unitType: 'weight' | 'fluid';
+      saponified: boolean;
+      defaultTitle: string;
+      defaultSubtitle: string;
+      defaultIngredientsRaw: string;
+      defaultDirections: string;
+    }
+    interface SizeSpec {
+      slug: string;
+      shortName: string;
+      dimensionsIn: string;
+      widthIn: number;
+      heightIn: number;
+      sheetName: string;
+      labelsPerSheet: number;
+      cols: number;
+      rows: number;
+      marginLeftIn: number;
+      marginTopIn: number;
+      pitchXIn: number;
+      pitchYIn: number;
+      shape: 'rect' | 'round' | 'cigar-band';
+    }
+    interface InciRow {
+      common: string;
+      aliases: string[];
+      inciLeaveOn: string;
+      inciSaponified?: string;
+      note?: string;
+    }
+
+    const boot = JSON.parse(document.getElementById('balmlabel-boot')!.textContent || '{}') as {
+      products: Product[];
+      sizes: SizeSpec[];
+      inciDb: InciRow[];
+    };
+
+    const THEMES: Record<string, { bg: string; border: string; ink: string; muted: string; accent: string }> = {
+      linen: { bg: '#FBF9F5', border: '#C47D3E', ink: '#1A2421', muted: '#52605B', accent: '#1E4D40' },
+      minimal: { bg: '#FFFFFF', border: '#1A1A1A', ink: '#111111', muted: '#444444', accent: '#111111' },
+      kraft: { bg: '#EDE2D0', border: '#8A562B', ink: '#2F2217', muted: '#634A35', accent: '#6E3F19' },
+      noir: { bg: '#17211E', border: '#D4A15E', ink: '#F7F3EA', muted: '#C4BEB0', accent: '#E0B272' },
+    };
+
+    const STORAGE_KEY = 'balmlabel_draft_v1';
+    const UNLOCK_KEY = 'balmlabel_unlocked_v1';
+
+    let state = {
+      productSlug: boot.products[0].slug,
+      sizeSlug: boot.products[0].defaultSizeSlug,
+      theme: 'linen',
+      brand: 'MEADOW & CEDAR BOTANICALS',
+      title: boot.products[0].defaultTitle,
+      subtitle: boot.products[0].defaultSubtitle,
+      netOz: boot.products[0].defaultNetWeightOz,
+      unitType: boot.products[0].unitType as 'weight' | 'fluid',
+      inciMode: boot.products[0].saponified ? 'saponified-inci' : 'leave-on',
+      ingredients: '',
+      directions: boot.products[0].defaultDirections,
+      maker: 'Made by Meadow & Cedar · Portland, OR 97205',
+      contact: 'care@meadowcedar.com',
+      batch: 'LOT 2612-A',
+      pao: '12M · External Use Only',
+    };
+
+    function convertRawInci(raw: string, mode: string): { formatted: string; matched: number; total: number } {
+      const tokens = raw
+        .split(/[\n,;]+/)
+        .map((t) => t.replace(/\([^)]*\)/g, '').replace(/\d+(?:\.\d+)?\s*%/g, '').trim())
+        .filter(Boolean);
+      const out: string[] = [];
+      let matched = 0;
+      for (const tok of tokens) {
+        const lc = tok.toLowerCase();
+        const hit = boot.inciDb.find(
+          (i) =>
+            i.common.toLowerCase() === lc ||
+            i.inciLeaveOn.toLowerCase() === lc ||
+            (i.inciSaponified && i.inciSaponified.toLowerCase() === lc) ||
+            i.aliases.some((a) => a.toLowerCase() === lc)
+        );
+        if (!hit) {
+          out.push(tok);
+          continue;
+        }
+        matched++;
+        if (mode === 'saponified-inci') {
+          if (hit.inciSaponified === '') continue;
+          out.push(hit.inciSaponified || hit.inciLeaveOn);
+        } else if (mode === 'saponified-common') {
+          if (hit.inciSaponified === '') continue;
+          out.push(hit.inciSaponified ? `Saponified ${hit.common}` : hit.common);
+        } else {
+          out.push(hit.inciLeaveOn);
+        }
+      }
+      return { formatted: Array.from(new Set(out)).join(', '), matched, total: tokens.length };
+    }
+
+    state.ingredients = convertRawInci(boot.products[0].defaultIngredientsRaw, state.inciMode).formatted;
+
+    // Restore local draft
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) state = { ...state, ...JSON.parse(saved) };
+    } catch {}
+
+    // Restore #draft=...
+    const hashDraft = (location.hash || '').match(/draft=([A-Za-z0-9_-]+)/);
+    if (hashDraft?.[1]) {
+      const decoded = decodeDraftBase64Url<typeof state>(hashDraft[1]);
+      if (decoded) state = { ...state, ...decoded };
+      try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+    }
+
+    // Apply URL query overrides (?product=...&size=...&inci=...)
+    const params = new URLSearchParams(location.search);
+    let preloadedNotice = '';
+    const qProd = params.get('product');
+    if (qProd) {
+      const p = boot.products.find((x) => x.slug === qProd);
+      if (p) {
+        state.productSlug = p.slug;
+        state.sizeSlug = p.defaultSizeSlug;
+        state.title = p.defaultTitle;
+        state.subtitle = p.defaultSubtitle;
+        state.netOz = p.defaultNetWeightOz;
+        state.unitType = p.unitType;
+        state.inciMode = p.saponified ? 'saponified-inci' : 'leave-on';
+        state.ingredients = convertRawInci(p.defaultIngredientsRaw, state.inciMode).formatted;
+        state.directions = p.defaultDirections;
+        preloadedNotice = `Loaded "${p.shortTitle}" FDA template with INCI ingredients — customize brand name & export 300 DPI PDF.`;
+      }
+    }
+    const qSize = params.get('size');
+    if (qSize) {
+      const s = boot.sizes.find((x) => x.slug === qSize);
+      if (s) {
+        state.sizeSlug = s.slug;
+        if (!preloadedNotice) preloadedNotice = `Loaded "${s.shortName}" (${s.dimensionsIn}) sheet layout.`;
+      }
+    }
+    const qInci = params.get('inci');
+    if (qInci) {
+      state.ingredients = qInci.slice(0, 900);
+      preloadedNotice = 'Imported your converted INCI list directly into the label studio.';
+    }
+
+    let isUnlocked = Boolean(localStorage.getItem(UNLOCK_KEY));
+    let isHydrated = false;
+    function markLivePreviewOnce(meta = '') {
+      try {
+        if (sessionStorage.getItem('_bl_prev_sent') === '1') return;
+        sessionStorage.setItem('_bl_prev_sent', '1');
+      } catch {}
+      trackEvent('preview', meta || `${state.productSlug}:${state.sizeSlug}`);
+    }
+    const canvas = document.getElementById('labelCanvas') as HTMLCanvasElement;
+    const ctx = canvas.getContext('2d')!;
+
+    function getSize(): SizeSpec {
+      return boot.sizes.find((s) => s.slug === state.sizeSlug) || boot.sizes[0];
+    }
+
+    function formatNetQty(): string {
+      const oz = Math.max(0.05, Number(state.netOz) || 1);
+      if (state.unitType === 'fluid') {
+        const ml = Math.round(oz * 29.5735);
+        return `${oz} fl oz (${ml} mL)`;
+      }
+      const g = oz < 1 ? Number((oz * 28.3495).toFixed(2)) : Math.round(oz * 28.3495);
+      return `Net Wt. ${oz} oz (${g} g)`;
+    }
+
+    function wrapLines(c: CanvasRenderingContext2D, text: string, maxW: number, maxLines: number): string[] {
+      const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+      const lines: string[] = [];
+      let cur = '';
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (c.measureText(test).width > maxW && cur) {
+          lines.push(cur);
+          cur = w;
+          if (lines.length >= maxLines - 1) break;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur && lines.length < maxLines) lines.push(cur);
+      return lines;
+    }
+
+    function renderLabelToCanvas(targetCanvas: HTMLCanvasElement, watermark: boolean, dpi = 300) {
+      const sz = getSize();
+      const th = THEMES[state.theme] || THEMES.linen;
+      const w = Math.round(sz.widthIn * dpi);
+      const h = Math.round(sz.heightIn * dpi);
+      targetCanvas.width = w;
+      targetCanvas.height = h;
+      const c = targetCanvas.getContext('2d')!;
+
+      // Background
+      c.fillStyle = th.bg;
+      c.fillRect(0, 0, w, h);
+
+      if (sz.shape === 'round') {
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = Math.min(w, h) * 0.45;
+        c.strokeStyle = th.border;
+        c.lineWidth = Math.max(2, dpi * 0.012);
+        c.beginPath();
+        c.arc(cx, cy, r, 0, Math.PI * 2);
+        c.stroke();
+        c.lineWidth = Math.max(1, dpi * 0.005);
+        c.beginPath();
+        c.arc(cx, cy, r - dpi * 0.045, 0, Math.PI * 2);
+        c.stroke();
+
+        c.textAlign = 'center';
+        c.fillStyle = th.accent;
+        c.font = `600 ${Math.round(dpi * 0.068)}px "Plus Jakarta Sans", sans-serif`;
+        c.fillText(state.brand.toUpperCase().slice(0, 32), cx, cy - r * 0.56);
+
+        c.fillStyle = th.ink;
+        c.font = `600 ${Math.round(dpi * 0.12)}px "Fraunces", Georgia, serif`;
+        const titleLines = wrapLines(c, state.title, r * 1.48, 2);
+        titleLines.forEach((ln, i) => c.fillText(ln, cx, cy - r * 0.25 + i * dpi * 0.145));
+
+        c.fillStyle = th.muted;
+        c.font = `500 ${Math.round(dpi * 0.062)}px "Plus Jakarta Sans", sans-serif`;
+        c.fillText(state.subtitle.slice(0, 36), cx, cy + r * 0.14);
+
+        c.fillStyle = th.muted;
+        c.font = `400 ${Math.round(dpi * 0.046)}px "Plus Jakarta Sans", sans-serif`;
+        const ingLines = wrapLines(c, `Ingredients: ${state.ingredients}`, r * 1.38, 3);
+        ingLines.forEach((ln, i) => c.fillText(ln, cx, cy + r * 0.31 + i * dpi * 0.062));
+
+        c.fillStyle = th.ink;
+        c.font = `700 ${Math.round(dpi * 0.065)}px "JetBrains Mono", monospace`;
+        c.fillText(formatNetQty(), cx, cy + r * 0.72);
+      } else if (sz.shape === 'cigar-band') {
+        const pad = dpi * 0.09;
+        c.strokeStyle = th.border;
+        c.lineWidth = Math.max(2, dpi * 0.01);
+        c.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+
+        // 3 zones: Left (Directions/Contact) | Center Front Face (3.1" wide) | Right (Ingredients)
+        const sideW = w * 0.285;
+        const frontX = sideW;
+        const frontW = w - sideW * 2;
+
+        // Subtle fold guides
+        c.save();
+        c.setLineDash([dpi * 0.03, dpi * 0.03]);
+        c.strokeStyle = th.border;
+        c.globalAlpha = 0.45;
+        c.beginPath();
+        c.moveTo(frontX, pad);
+        c.lineTo(frontX, h - pad);
+        c.moveTo(frontX + frontW, pad);
+        c.lineTo(frontX + frontW, h - pad);
+        c.stroke();
+        c.restore();
+
+        // Center Front Face
+        const cx = w / 2;
+        c.textAlign = 'center';
+        c.fillStyle = th.accent;
+        c.font = `700 ${Math.round(dpi * 0.075)}px "Plus Jakarta Sans", sans-serif`;
+        c.fillText(state.brand.toUpperCase().slice(0, 34), cx, h * 0.24);
+
+        c.fillStyle = th.ink;
+        c.font = `600 ${Math.round(dpi * 0.165)}px "Fraunces", Georgia, serif`;
+        const tLines = wrapLines(c, state.title, frontW * 0.88, 2);
+        const tBase = tLines.length > 1 ? h * 0.43 : h * 0.50;
+        tLines.forEach((ln, i) => c.fillText(ln, cx, tBase + i * dpi * 0.18));
+
+        c.fillStyle = th.muted;
+        c.font = `500 ${Math.round(dpi * 0.075)}px "Plus Jakarta Sans", sans-serif`;
+        c.fillText(state.subtitle.slice(0, 44), cx, h * 0.72);
+
+        c.fillStyle = th.ink;
+        c.font = `700 ${Math.round(dpi * 0.075)}px "JetBrains Mono", monospace`;
+        c.fillText(formatNetQty(), cx, h * 0.86);
+
+        // Left Wing: Directions + Maker + MoCRA + Batch
+        const lx = pad + dpi * 0.12;
+        const lw = sideW - pad - dpi * 0.24;
+        c.textAlign = 'left';
+        c.fillStyle = th.accent;
+        c.font = `700 ${Math.round(dpi * 0.065)}px "Plus Jakarta Sans", sans-serif`;
+        c.fillText('DIRECTIONS & CARE', lx, h * 0.22);
+
+        c.fillStyle = th.muted;
+        c.font = `400 ${Math.round(dpi * 0.056)}px "Plus Jakarta Sans", sans-serif`;
+        const dLines = wrapLines(c, state.directions, lw, 4);
+        dLines.forEach((ln, i) => c.fillText(ln, lx, h * 0.34 + i * dpi * 0.078));
+
+        c.fillStyle = th.ink;
+        c.font = `600 ${Math.round(dpi * 0.055)}px "Plus Jakarta Sans", sans-serif`;
+        c.fillText(state.maker.slice(0, 42), lx, h * 0.72);
+        c.fillStyle = th.muted;
+        c.font = `400 ${Math.round(dpi * 0.052)}px "JetBrains Mono", monospace`;
+        c.fillText(`${state.contact} · ${state.batch}`.slice(0, 46), lx, h * 0.84);
+
+        // Right Wing: Full INCI Ingredients
+        const rx = frontX + frontW + dpi * 0.12;
+        const rw = sideW - pad - dpi * 0.24;
+        c.fillStyle = th.accent;
+        c.font = `700 ${Math.round(dpi * 0.065)}px "Plus Jakarta Sans", sans-serif`;
+        c.fillText('INGREDIENTS (INCI)', rx, h * 0.22);
+
+        c.fillStyle = th.ink;
+        c.font = `400 ${Math.round(dpi * 0.055)}px "Plus Jakarta Sans", sans-serif`;
+        const iLines = wrapLines(c, state.ingredients, rw, 7);
+        iLines.forEach((ln, i) => c.fillText(ln, rx, h * 0.33 + i * dpi * 0.074));
+
+        c.fillStyle = th.muted;
+        c.font = `500 ${Math.round(dpi * 0.05)}px "Plus Jakarta Sans", sans-serif`;
+        c.fillText(state.pao.slice(0, 40), rx, h * 0.87);
+      } else {
+        // Rectangular Jar / Lip Balm / 2x4 Wrap / Thermal 2x3
+        const pad = dpi * 0.075;
+        c.strokeStyle = th.border;
+        c.lineWidth = Math.max(2, dpi * 0.01);
+        c.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+
+        const isWide = sz.widthIn / sz.heightIn >= 1.5;
+        if (isWide) {
+          // 2-Column Split (Avery 5163 2x4")
+          const splitX = w * 0.52;
+          c.strokeStyle = th.border;
+          c.globalAlpha = 0.35;
+          c.beginPath();
+          c.moveTo(splitX, pad * 1.8);
+          c.lineTo(splitX, h - pad * 1.8);
+          c.stroke();
+          c.globalAlpha = 1;
+
+          const cx = splitX / 2 + pad * 0.3;
+          c.textAlign = 'center';
+          c.fillStyle = th.accent;
+          c.font = `700 ${Math.round(dpi * 0.065)}px "Plus Jakarta Sans", sans-serif`;
+          c.fillText(state.brand.toUpperCase().slice(0, 28), cx, h * 0.23);
+
+          c.fillStyle = th.ink;
+          c.font = `600 ${Math.round(dpi * 0.135)}px "Fraunces", Georgia, serif`;
+          const tLines = wrapLines(c, state.title, splitX - pad * 3, 2);
+          tLines.forEach((ln, i) => c.fillText(ln, cx, h * 0.44 + i * dpi * 0.15));
+
+          c.fillStyle = th.muted;
+          c.font = `500 ${Math.round(dpi * 0.065)}px "Plus Jakarta Sans", sans-serif`;
+          c.fillText(state.subtitle.slice(0, 34), cx, h * 0.72);
+
+          c.fillStyle = th.ink;
+          c.font = `700 ${Math.round(dpi * 0.072)}px "JetBrains Mono", monospace`;
+          c.fillText(formatNetQty(), cx, h * 0.87);
+
+          const rx = splitX + dpi * 0.11;
+          const rw = w - splitX - pad - dpi * 0.18;
+          c.textAlign = 'left';
+          c.fillStyle = th.accent;
+          c.font = `700 ${Math.round(dpi * 0.058)}px "Plus Jakarta Sans", sans-serif`;
+          c.fillText('INGREDIENTS (INCI)', rx, h * 0.19);
+
+          c.fillStyle = th.ink;
+          c.font = `400 ${Math.round(dpi * 0.052)}px "Plus Jakarta Sans", sans-serif`;
+          const iLines = wrapLines(c, state.ingredients, rw, 5);
+          iLines.forEach((ln, i) => c.fillText(ln, rx, h * 0.29 + i * dpi * 0.07));
+
+          c.fillStyle = th.muted;
+          c.font = `400 ${Math.round(dpi * 0.048)}px "Plus Jakarta Sans", sans-serif`;
+          const dLines = wrapLines(c, state.directions, rw, 2);
+          dLines.forEach((ln, i) => c.fillText(ln, rx, h * 0.67 + i * dpi * 0.064));
+
+          c.fillStyle = th.ink;
+          c.font = `600 ${Math.round(dpi * 0.048)}px "Plus Jakarta Sans", sans-serif`;
+          c.fillText(`${state.maker.slice(0, 34)}`, rx, h * 0.83);
+          c.fillStyle = th.muted;
+          c.font = `400 ${Math.round(dpi * 0.045)}px "JetBrains Mono", monospace`;
+          c.fillText(`${state.contact} · ${state.batch}`.slice(0, 38), rx, h * 0.90);
+        } else {
+          // Square (2x2), Lip Balm (2.125x1.6875), or Tall Thermal (2x3)
+          const cx = w / 2;
+          const innerW = w - pad * 3.2;
+          const scale = Math.min(sz.widthIn, sz.heightIn) / 2.0;
+
+          c.textAlign = 'center';
+          c.fillStyle = th.accent;
+          c.font = `700 ${Math.round(dpi * 0.06 * scale)}px "Plus Jakarta Sans", sans-serif`;
+          c.fillText(state.brand.toUpperCase().slice(0, 30), cx, h * 0.14);
+
+          c.fillStyle = th.ink;
+          c.font = `600 ${Math.round(dpi * 0.118 * scale)}px "Fraunces", Georgia, serif`;
+          const tLines = wrapLines(c, state.title, innerW, 2);
+          tLines.forEach((ln, i) => c.fillText(ln, cx, h * 0.27 + i * dpi * 0.13 * scale));
+
+          c.fillStyle = th.muted;
+          c.font = `500 ${Math.round(dpi * 0.058 * scale)}px "Plus Jakarta Sans", sans-serif`;
+          c.fillText(state.subtitle.slice(0, 34), cx, h * 0.44);
+
+          // Divider
+          c.strokeStyle = th.border;
+          c.lineWidth = Math.max(1, dpi * 0.004);
+          c.beginPath();
+          c.moveTo(w * 0.2, h * 0.49);
+          c.lineTo(w * 0.8, h * 0.49);
+          c.stroke();
+
+          c.fillStyle = th.ink;
+          c.font = `400 ${Math.round(dpi * 0.047 * scale)}px "Plus Jakarta Sans", sans-serif`;
+          const iLines = wrapLines(c, `Ingredients: ${state.ingredients}`, innerW, sz.heightIn >= 2.5 ? 6 : 4);
+          iLines.forEach((ln, i) => c.fillText(ln, cx, h * 0.56 + i * dpi * 0.062 * scale));
+
+          c.fillStyle = th.muted;
+          c.font = `400 ${Math.round(dpi * 0.044 * scale)}px "Plus Jakarta Sans", sans-serif`;
+          c.fillText(`${state.maker.slice(0, 34)}`, cx, h * 0.83);
+          c.fillText(`${state.contact} · ${state.batch}`.slice(0, 36), cx, h * 0.88);
+
+          c.fillStyle = th.ink;
+          c.font = `700 ${Math.round(dpi * 0.062 * scale)}px "JetBrains Mono", monospace`;
+          c.fillText(formatNetQty(), cx, h * 0.945);
+        }
+      }
+
+      if (watermark) {
+        c.save();
+        c.translate(w / 2, h / 2);
+        c.rotate(-Math.PI / 10);
+        c.textAlign = 'center';
+        c.fillStyle = 'rgba(30, 77, 64, 0.22)';
+        c.font = `700 ${Math.round(Math.min(w, h) * 0.14)}px "Plus Jakarta Sans", sans-serif`;
+        c.fillText('BALMLABEL PREVIEW', 0, 0);
+        c.restore();
+      }
+    }
+
+    function updateCompliancePills() {
+      const setPill = (id: string, ok: boolean, label: string) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = `${ok ? '✓' : '!'} ${label}`;
+        el.className = ok
+          ? 'rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-medium text-emerald-900'
+          : 'rounded-full bg-amber-50 border border-amber-300 px-2.5 py-0.5 font-medium text-amber-900';
+      };
+      setPill('chk-identity', state.title.trim().length >= 3, 'Identity');
+      setPill('chk-netwt', Number(state.netOz) > 0, `Dual ${formatNetQty()}`);
+      setPill('chk-inci', state.ingredients.trim().length >= 10, 'INCI Panel');
+      setPill('chk-mocra', state.contact.trim().length >= 5, 'MoCRA Contact');
+    }
+
+    function render() {
+      const sz = getSize();
+      const pill = document.getElementById('size-spec-pill');
+      if (pill) pill.textContent = `${sz.dimensionsIn} · ${sz.labelsPerSheet}-Up ${sz.sheetName}`;
+      renderLabelToCanvas(canvas, false, 180);
+      updateCompliancePills();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      if (isHydrated) markLivePreviewOnce(`${state.productSlug}:${state.sizeSlug}`);
+    }
+
+    function syncInputs() {
+      (document.getElementById('sel-product') as HTMLSelectElement).value = state.productSlug;
+      (document.getElementById('sel-size') as HTMLSelectElement).value = state.sizeSlug;
+      (document.getElementById('inp-brand') as HTMLInputElement).value = state.brand;
+      (document.getElementById('inp-title') as HTMLInputElement).value = state.title;
+      (document.getElementById('inp-subtitle') as HTMLInputElement).value = state.subtitle;
+      (document.getElementById('inp-net-oz') as HTMLInputElement).value = String(state.netOz);
+      (document.getElementById('sel-unit-type') as HTMLSelectElement).value = state.unitType;
+      (document.getElementById('sel-inci-mode') as HTMLSelectElement).value = state.inciMode;
+      (document.getElementById('inp-ingredients') as HTMLTextAreaElement).value = state.ingredients;
+      (document.getElementById('inp-directions') as HTMLTextAreaElement).value = state.directions;
+      (document.getElementById('inp-maker') as HTMLInputElement).value = state.maker;
+      (document.getElementById('inp-contact') as HTMLInputElement).value = state.contact;
+      (document.getElementById('inp-batch') as HTMLInputElement).value = state.batch;
+      (document.getElementById('inp-pao') as HTMLInputElement).value = state.pao;
+      document.querySelectorAll('.theme-btn').forEach((b) => {
+        const isAct = (b as HTMLElement).dataset.theme === state.theme;
+        b.classList.toggle('border-2', isAct);
+        b.classList.toggle('border-[#1E4D40]', isAct);
+        b.classList.toggle('border', !isAct);
+        b.classList.toggle('border-[#E5DFD5]', !isAct);
+      });
+    }
+
+    function exportSheetPdf(watermark: boolean) {
+      const sz = getSize();
+      const hi = document.createElement('canvas');
+      renderLabelToCanvas(hi, watermark, 300);
+      const dataUrl = hi.toDataURL('image/png');
+
+      const isThermal = sz.slug === 'thermal-2x3';
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'in',
+        format: isThermal ? [sz.widthIn, sz.heightIn] : 'letter',
+      });
+
+      for (let r = 0; r < sz.rows; r++) {
+        for (let c = 0; c < sz.cols; c++) {
+          const x = sz.marginLeftIn + c * sz.pitchXIn;
+          const y = sz.marginTopIn + r * sz.pitchYIn;
+          pdf.addImage(dataUrl, 'PNG', x, y, sz.widthIn, sz.heightIn);
+          if (sz.shape === 'cigar-band') {
+            pdf.setDrawColor(190, 185, 175);
+            pdf.setLineWidth(0.006);
+            pdf.rect(x, y, sz.widthIn, sz.heightIn);
+          }
+        }
+      }
+
+      const fileSlug = state.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'balmlabel';
+      pdf.save(`${fileSlug}-${sz.slug}${watermark ? '-preview' : '-300dpi'}.pdf`);
+    }
+
+    function exportSinglePng() {
+      const hi = document.createElement('canvas');
+      renderLabelToCanvas(hi, false, 300);
+      const a = document.createElement('a');
+      const fileSlug = state.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'balmlabel';
+      a.download = `${fileSlug}-${getSize().slug}-300dpi.png`;
+      a.href = hi.toDataURL('image/png');
+      a.click();
+    }
+
+    function openModal() {
+      const m = document.getElementById('unlock-modal')!;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      trackEvent('upgrade_modal_shown', state.productSlug);
+    }
+
+    function closeModal() {
+      const m = document.getElementById('unlock-modal')!;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function updateUnlockUI() {
+      const banner = document.getElementById('unlocked-banner')!;
+      const topBtn = document.getElementById('btn-print-pdf')!;
+      const botBtn = document.getElementById('btn-print-pdf-bottom')!;
+      if (isUnlocked) {
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+        topBtn.textContent = 'Download 300 DPI Sheet ✓';
+        botBtn.textContent = 'Download 300 DPI Print Sheet ✓';
+      }
+    }
+
+    // Event Bindings
+    document.getElementById('sel-product')!.addEventListener('change', (e) => {
+      const slug = (e.target as HTMLSelectElement).value;
+      const p = boot.products.find((x) => x.slug === slug);
+      if (!p) return;
+      state.productSlug = p.slug;
+      state.sizeSlug = p.defaultSizeSlug;
+      state.title = p.defaultTitle;
+      state.subtitle = p.defaultSubtitle;
+      state.netOz = p.defaultNetWeightOz;
+      state.unitType = p.unitType;
+      state.inciMode = p.saponified ? 'saponified-inci' : 'leave-on';
+      state.ingredients = convertRawInci(p.defaultIngredientsRaw, state.inciMode).formatted;
+      state.directions = p.defaultDirections;
+      syncInputs();
+      render();
+      trackEvent('tool_preset', p.slug);
+    });
+
+    document.getElementById('sel-size')!.addEventListener('change', (e) => {
+      state.sizeSlug = (e.target as HTMLSelectElement).value;
+      render();
+    });
+
+    const textBindings: [string, keyof typeof state][] = [
+      ['inp-brand', 'brand'],
+      ['inp-title', 'title'],
+      ['inp-subtitle', 'subtitle'],
+      ['inp-ingredients', 'ingredients'],
+      ['inp-directions', 'directions'],
+      ['inp-maker', 'maker'],
+      ['inp-contact', 'contact'],
+      ['inp-batch', 'batch'],
+      ['inp-pao', 'pao'],
+    ];
+    for (const [id, key] of textBindings) {
+      document.getElementById(id)!.addEventListener('input', (e) => {
+        (state as any)[key] = (e.target as HTMLInputElement).value;
+        render();
+      });
+    }
+    document.getElementById('inp-net-oz')!.addEventListener('input', (e) => {
+      state.netOz = Number((e.target as HTMLInputElement).value) || 0.15;
+      render();
+    });
+    document.getElementById('sel-unit-type')!.addEventListener('change', (e) => {
+      state.unitType = (e.target as HTMLSelectElement).value as 'weight' | 'fluid';
+      render();
+    });
+    document.getElementById('sel-inci-mode')!.addEventListener('change', (e) => {
+      state.inciMode = (e.target as HTMLSelectElement).value;
+    });
+
+    document.getElementById('btn-convert-inci')!.addEventListener('click', () => {
+      const res = convertRawInci(state.ingredients, state.inciMode);
+      state.ingredients = res.formatted;
+      (document.getElementById('inp-ingredients') as HTMLTextAreaElement).value = res.formatted;
+      const msg = document.getElementById('inci-convert-msg')!;
+      msg.textContent = `✓ Converted ${res.matched}/${res.total} ingredients into official ${state.inciMode} INCI nomenclature.`;
+      msg.className = 'text-[11px] font-semibold text-emerald-800';
+      render();
+      trackEvent('inci_convert', state.inciMode);
+    });
+
+    document.querySelectorAll('.theme-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.theme = (b as HTMLElement).dataset.theme || 'linen';
+        syncInputs();
+        render();
+      });
+    });
+
+    // Clickable live canvas prevents Dead Clicks
+    canvas.addEventListener('click', () => {
+      const inp = document.getElementById('inp-title') as HTMLInputElement;
+      inp.focus();
+      inp.select();
+      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    const handlePreview = () => {
+      exportSheetPdf(true);
+      trackEvent('preview_download', `${state.productSlug}:${state.sizeSlug}`);
+    };
+    const handlePrint = () => {
+      if (isUnlocked) {
+        exportSheetPdf(false);
+        trackEvent('print_download', `${state.productSlug}:${state.sizeSlug}`);
+      } else {
+        openModal();
+      }
+    };
+
+    document.getElementById('btn-preview-pdf')!.addEventListener('click', handlePreview);
+    document.getElementById('btn-preview-pdf-bottom')!.addEventListener('click', handlePreview);
+    document.getElementById('btn-print-pdf')!.addEventListener('click', handlePrint);
+    document.getElementById('btn-print-pdf-bottom')!.addEventListener('click', handlePrint);
+    document.getElementById('btn-export-clean-pdf')!.addEventListener('click', () => {
+      exportSheetPdf(false);
+      trackEvent('print_download', 'multi-up-pdf');
+    });
+    document.getElementById('btn-export-clean-png')!.addEventListener('click', () => {
+      exportSinglePng();
+      trackEvent('print_download', 'single-png');
+    });
+    document.getElementById('btn-enter-code-top')!.addEventListener('click', openModal);
+    document.getElementById('btn-close-modal')!.addEventListener('click', closeModal);
+
+    // Standardized Checkout & Unlock Wiring
+    wireCheckoutLink(document.getElementById('btn-checkout-link') as HTMLAnchorElement, {
+      unconfiguredEl: document.getElementById('checkout-unconfigured-note'),
+      getMeta: () => `${state.productSlug}:${state.sizeSlug}`,
+    }).then((cfg) => {
+      if (cfg.priceUsd) {
+        const fmt = `$${cfg.priceUsd.toFixed(2)}`;
+        const mp = document.getElementById('modal-price');
+        if (mp) mp.textContent = fmt;
+      }
+    });
+
+    document.getElementById('btn-verify-unlock')!.addEventListener('click', async () => {
+      const inp = document.getElementById('inp-unlock-code') as HTMLInputElement;
+      const msg = document.getElementById('unlock-msg')!;
+      msg.textContent = 'Verifying order...';
+      const res = await verifyUnlockCode(inp.value);
+      if (res.ok && res.unlocked) {
+        isUnlocked = true;
+        localStorage.setItem(UNLOCK_KEY, inp.value.trim());
+        msg.textContent = '✓ Unlocked! Downloading clean 300 DPI PDFs is now enabled.';
+        msg.className = 'text-xs font-semibold text-emerald-800';
+        updateUnlockUI();
+        setTimeout(closeModal, 900);
+      } else {
+        msg.textContent = res.error || 'No paid order found yet.';
+        msg.className = 'text-xs font-medium text-amber-800';
+      }
+    });
+
+    // Free Draft Email Backup
+    document.getElementById('btn-send-draft')!.addEventListener('click', async () => {
+      const inp = document.getElementById('inp-draft-email') as HTMLInputElement;
+      const st = document.getElementById('draft-email-status')!;
+      st.textContent = 'Sending resume link...';
+      const res = await sendDraftEmail({ email: inp.value, draftTitle: state.title, draftState: state });
+      st.textContent = res.ok ? '✓ Saved draft link emailed! Check your inbox.' : (res.error || 'Could not send email.');
+      st.className = res.ok ? 'mt-1.5 text-[11px] font-semibold text-emerald-800' : 'mt-1.5 text-[11px] font-medium text-amber-800';
+    });
+
+    // Privacy-safe #unlock=CODE activation
+    const hashCode = consumeHashUnlockCode();
+    if (hashCode && !isUnlocked) {
+      verifyUnlockCode(hashCode).then((res) => {
+        if (res.ok && res.unlocked) {
+          isUnlocked = true;
+          localStorage.setItem(UNLOCK_KEY, hashCode);
+          updateUnlockUI();
+        }
+      });
+    }
+
+    if (params.get('paid') === '1' && !isUnlocked) {
+      document.getElementById('paid-return-banner')?.classList.remove('hidden');
+      openModal();
+    }
+
+    if (preloadedNotice) {
+      const pb = document.getElementById('preset-banner')!;
+      document.getElementById('preset-banner-text')!.textContent = `✓ ${preloadedNotice}`;
+      pb.classList.remove('hidden');
+      pb.classList.add('flex');
+      document.getElementById('btn-close-preset-banner')?.addEventListener('click', () => pb.classList.add('hidden'));
+    }
+
+    syncInputs();
+    updateUnlockUI();
+    render();
+    isHydrated = true;
+    trackEvent('tool_open', state.productSlug);
+  </script>
+</BaseLayout>

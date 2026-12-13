@@ -1,0 +1,195 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { COMPLIANCE_GUIDES } from '../../data/compliance';
+
+const blogBasePath = `${(SITE.blogBasePath || '/guides').replace(/\/+$/, '')}/`;
+const blogLabel = SITE.blogLabel || 'Guides';
+
+const faqs = [
+  {
+    q: 'What is the 2026 FDA MoCRA small business sales threshold for handmade skincare?',
+    a: 'Under MoCRA, businesses whose average gross annual U.S. cosmetic sales for the previous 3 years are under $1,000,000 (adjusted for inflation) are exempt from facility registration and product listing, provided they do not manufacture eye-area, injectable, internal, or 24-hour appearance-altering cosmetics.',
+  },
+  {
+    q: 'When must ingredients be listed in strict descending order of weight?',
+    a: 'Under 21 CFR 701.3, every cosmetic ingredient present at more than 1% of the formula must appear in descending order of predominance by weight. Ingredients at 1% or less may be listed in any order after the >1% ingredients, followed by color additives.',
+  },
+  {
+    q: 'What minimum font size and print DPI are required for net weight statements?',
+    a: 'For principal display panels under 5 sq in (such as 0.15 oz lip balm tubes), FDA 21 CFR 701.13 requires a minimum 1/16 inch (1.59 mm, about 4.5 pt) net weight type height. Export multi-up Avery or thermal sheets at 300 DPI so small INCI text stays legible.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: blogLabel, item: `${SITE.url}${blogBasePath}` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Soap, Lip Balm & Skincare Labeling Guides',
+    numberOfItems: COMPLIANCE_GUIDES.length,
+    itemListElement: COMPLIANCE_GUIDES.map((g, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: g.title,
+      url: `${SITE.url}/compliance/${g.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Soap, Lip Balm & Skincare Labeling Guides | BalmLabel"
+  description="Practical FDA 21 CFR 701, MoCRA, INCI, Avery printing & packaging guides for handmade soapmakers and botanical skincare studios."
+  canonical={`${SITE.url}${blogBasePath}`}
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-10">
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <nav class="text-xs text-[#7A8782] mb-3">
+          <a href="/" class="hover:underline">Home</a> / <span>{blogLabel}</span>
+        </nav>
+        <h1 class="font-display text-4xl font-semibold text-[#1A2421] sm:text-5xl">
+          Handmade Soap &amp; Cosmetic Labeling Guides
+        </h1>
+        <p class="mt-3 max-w-2xl text-base text-[#52605B]">
+          Reference checklists for FDA MoCRA 2026 rules, 21 CFR 701 INCI ingredient ordering, waterproof 300 DPI BOPP printing, and UK/EU &amp; Health Canada export labeling.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2.5 shrink-0">
+        <a
+          href="/studio/"
+          class="rounded-xl bg-[#1E4D40] px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-[#15382E] transition"
+        >
+          Open 300 DPI Studio →
+        </a>
+        <a
+          href="/inci-converter/"
+          class="rounded-xl border border-[#CFC7B9] bg-white px-4 py-2.5 text-xs font-semibold text-[#1A2421] hover:bg-[#F3EFE7] transition"
+        >
+          INCI Converter
+        </a>
+      </div>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-2">
+      {COMPLIANCE_GUIDES.map((g) => (
+        <a href={`/compliance/${g.slug}/`} class="apothecary-card block rounded-2xl p-5 space-y-2">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="rounded-full bg-[#EDF5F2] px-2.5 py-0.5 font-semibold text-[#1E4D40]">{g.badge}</span>
+            <span class="text-[#7A8782]">{g.readTime}</span>
+          </div>
+          <h2 class="font-display text-xl font-semibold text-[#1A2421]">{g.title}</h2>
+          <p class="text-xs leading-relaxed text-[#52605B]">{g.summary}</p>
+        </a>
+      ))}
+    </div>
+
+    <!-- Jurisdiction Quick-Reference Comparison Table -->
+    <div class="rounded-2xl border border-[#E5DFD5] bg-white p-6 space-y-4">
+      <div>
+        <h2 class="font-display text-2xl font-semibold text-[#1A2421]">
+          US FDA, UK/EU &amp; Health Canada Labeling Numbers at a Glance (2026)
+        </h2>
+        <p class="mt-1 text-xs text-[#52605B]">
+          Compare statutory cutoffs before laying out a 0.15 oz lip balm tube, 2 oz tin, or 4 oz soap cigar band.
+        </p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[#E5DFD5] text-[#52605B]">
+              <th class="py-2.5 pr-4 font-semibold">Requirement</th>
+              <th class="py-2.5 pr-4 font-semibold">US FDA (21 CFR 701 / MoCRA)</th>
+              <th class="py-2.5 pr-4 font-semibold">UK &amp; EU (Reg. 1223/2009)</th>
+              <th class="py-2.5 font-semibold">Health Canada (FDR)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#F0ECE4] text-[#1A2421]">
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold">Small-Business Exemption</td>
+              <td class="py-2.5 pr-4">&lt; $1,000,000 avg annual sales (3 years)</td>
+              <td class="py-2.5 pr-4">No revenue exemption; CPSR + PIF required</td>
+              <td class="py-2.5">CNF filing within 10 days of first sale</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold">INCI Order Cutoff</td>
+              <td class="py-2.5 pr-4">Descending &gt; 1%; any order at &le; 1%</td>
+              <td class="py-2.5 pr-4">Descending &gt; 1%; allergens at 0.001% leave-on / 0.01% rinse-off</td>
+              <td class="py-2.5">Strict INCI names; bilingual FR/EN headers</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold">Net Weight &amp; Min Type</td>
+              <td class="py-2.5 pr-4">Dual oz + g; min 1/16 in (1.59 mm) on PDP &lt; 5 sq in</td>
+              <td class="py-2.5 pr-4">Metric g or ml; e-mark optional; PAO jar (6M / 12M)</td>
+              <td class="py-2.5">Metric g or ml mandatory; min 1.6 mm height</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold">Contact &amp; Batch Code</td>
+              <td class="py-2.5 pr-4">US address or electronic contact for adverse events (2026)</td>
+              <td class="py-2.5 pr-4">Local UK/EU Responsible Person address + batch code</td>
+              <td class="py-2.5">Distributor name/address + bilingual warnings</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pre-Print Checklist & Sample INCI Block -->
+    <div class="grid gap-6 md:grid-cols-2">
+      <div class="rounded-2xl border border-[#E5DFD5] bg-white p-6 space-y-3">
+        <h2 class="font-display text-xl font-semibold text-[#1A2421]">4-Point Pre-Print Label Audit</h2>
+        <ul class="space-y-2 text-xs leading-relaxed text-[#3A4743] list-disc pl-4">
+          <li><strong>Verify PDP placement:</strong> Keep product identity and dual net weight (for example, 0.15 oz / 4.25 g or 4.0 oz / 113 g) in the lower 30% of the front panel.</li>
+          <li><strong>Check drug-claim triggers:</strong> Replace "heals eczema" or "treats acne" with cosmetic appearance phrasing like "soothes dry-feeling skin" to stay out of FDA OTC drug rules.</li>
+          <li><strong>Convert common oils to INCI:</strong> Use the <a href="/inci-converter/" class="font-semibold text-[#1E4D40] underline">INCI Converter</a> to sort botanical oils above 1% by weight and format saponified soap oils accurately.</li>
+          <li><strong>Export at 300 DPI with bleed:</strong> Test print one US Letter sheet at 100% scale (no "Fit to Page") using our <a href="/sizes/" class="font-semibold text-[#1E4D40] underline">Avery &amp; Thermal Sheet Specs</a> before loading waterproof BOPP sheets.</li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-[#E5DFD5] bg-white p-6 space-y-3">
+        <h2 class="font-display text-xl font-semibold text-[#1A2421]">Compliant Declaration Format Example</h2>
+        <p class="text-xs text-[#52605B]">
+          Standard 21 CFR 701 back-panel formatting for a 0.15 oz (4.25 g) botanical lip balm tube:
+        </p>
+        <pre class="overflow-x-auto rounded-xl border border-[#E5DFD5] bg-[#FBF9F5] p-3.5 text-[11px] leading-relaxed font-mono text-[#1A2421]"><code>NET WT 0.15 OZ (4.25 g)
+INGREDIENTS: Ricinus Communis (Castor) Seed Oil, Cera Alba (Beeswax), Butyrospermum Parkii (Shea) Butter, Cocos Nucifera (Coconut) Oil, Tocopherol (Vitamin E), Mentha Piperita (Peppermint) Oil.
+DIST. BY: Meadow Apothecary LLC, Portland, OR 97205 · LOT 2604A</code></pre>
+        <div class="flex flex-wrap gap-3 pt-1 text-xs font-semibold text-[#1E4D40]">
+          <a href="/studio/" class="underline hover:text-[#15382E]">Load preset in Label Studio →</a>
+          <a href="/products/" class="underline hover:text-[#15382E]">Browse 24 Product Presets →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQs -->
+    <div class="rounded-2xl border border-[#E5DFD5] bg-white p-6 space-y-4">
+      <h2 class="font-display text-2xl font-semibold text-[#1A2421]">Frequently Asked Labeling Questions</h2>
+      <div class="divide-y divide-[#F0ECE4]">
+        {faqs.map((f) => (
+          <div class="py-3.5 first:pt-0 last:pb-0 space-y-1">
+            <h3 class="text-sm font-semibold text-[#1A2421]">{f.q}</h3>
+            <p class="text-xs leading-relaxed text-[#52605B]">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

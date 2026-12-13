@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title="About BalmLabel — Privacy-First Cosmetic & Soap Label Studio"
+  description="BalmLabel helps handmade soapmakers, lip balm makers, and indie skincare studios format FDA 21 CFR 701 & MoCRA compliant 300 DPI labels locally in the browser."
+>
+  <section class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-6">
+    <span class="rounded-full bg-[#EDF5F2] px-3 py-1 text-xs font-semibold text-[#1E4D40]">About {SITE.name}</span>
+    <h1 class="font-display text-4xl font-semibold text-[#1A2421]">
+      Built for Independent Soapmakers &amp; Botanical Skincare Studios
+    </h1>
+    <p class="text-base leading-relaxed text-[#52605B]">
+      Small-batch makers shouldn’t have to pay recurring monthly design subscriptions or fight crooked Word table margins just to print compliant soap cigar bands, 0.15 oz lip balm tube wraps, or tallow balm jar stickers.
+    </p>
+    <p class="text-sm leading-relaxed text-[#52605B]">
+      <strong>BalmLabel</strong> runs 100% locally inside your web browser. Your proprietary recipes, batch codes, and brand details never get uploaded to a remote server. Format common oils and butters into official FDA/EU INCI nomenclature, check dual US/metric net quantity math, test print alignment with free watermarked proofs, and optionally unlock unlimited clean 300 DPI multi-up PDF and PNG exports for a single one-time fee of <strong>{SITE.priceDisplay}</strong>.
+    </p>
+    <div class="rounded-2xl border border-[#E5DFD5] bg-white p-6 space-y-2 text-sm text-[#3A4743]">
+      <h2 class="font-display text-xl font-semibold text-[#1A2421]">Questions or Custom Size Requests?</h2>
+      <p>
+        Need a specific OnlineLabels, Avery, or thermal roll dimension added to the studio? Email us anytime at{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold text-[#1E4D40] underline">{SITE.email}</a>.
+      </p>
+    </div>
+    <div class="pt-2">
+      <a href="/studio/" class="inline-block rounded-xl bg-[#1E4D40] px-6 py-3 text-sm font-semibold text-white hover:bg-[#15382E] transition">
+        Open 300 DPI Label Studio →
+      </a>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,313 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config/site';
+import NextStepStrip, { type NextStepItem, type NextStepTheme } from '../components/NextStepStrip.astro';
+
+const NEXT_STEPS: NextStepItem[] = [
+  { href: '/studio/', label: 'Label Studio', title: 'Balm & Soap Label Studio', desc: 'Design 300 DPI lip balm tube, tin & soap cigar-band labels locally.' },
+  { href: '/inci-converter/', label: 'Converter', title: 'Common-to-INCI Converter', desc: 'Convert common oils, butters & clays into FDA-sorted INCI lists.' },
+  { href: '/compliance/', label: 'Compliance', title: 'FDA & MoCRA Compliance Hub', desc: 'Verify 21 CFR 701 formatting, allergen notes & small-business rules.' },
+  { href: '/sizes/', label: 'Print Specs', title: 'Tube, Tin & Jar Size Guide', desc: 'Exact wrap dimensions for 0.15 oz tubes, 2 oz tins & Avery sheets.' },
+  { href: '/products/', label: 'Templates', title: '24 Skincare Product Presets', desc: 'Start from cold-process soap, tallow balm, body butter & scrub specs.' },
+];
+const NEXT_STEP_THEME: NextStepTheme = { surface: '#FFFFFF', surfaceAlt: '#F3EFE7', border: '#E5DFD5', ink: '#1A2421', muted: '#52605B', accent: '#1E4D40' };
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  noindex?: boolean;
+  ogImage?: string;
+  pageType?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title = `${SITE.name} — ${SITE.tagline}`,
+  description = SITE.description,
+  canonical,
+  noindex = false,
+  ogImage = `${SITE.url}/og-cover.png`,
+  pageType,
+  jsonLd,
+} = Astro.props;
+
+const fullTitle = title.includes(SITE.name) || title.length > 48 ? title : `${title} | ${SITE.name}`;
+const clampMetaDesc = (raw: string): string => {
+  const encodedLen = (s: string) => s.replace(/["&<>]/g, '&#34;').length;
+  if (raw.length <= 158 && encodedLen(raw) <= 158) return raw;
+  let cut = Math.min(raw.length, 155);
+  let out = raw.slice(0, cut).replace(/\s+\S*$/, '').replace(/[,;:\-–—]+$/, '');
+  while (encodedLen(out + '…') > 158 && cut > 80) {
+    cut -= 6;
+    out = raw.slice(0, cut).replace(/\s+\S*$/, '').replace(/[,;:\-–—]+$/, '');
+  }
+  return out + '…';
+};
+const safeDescription = clampMetaDesc(description);
+const cleanPathname = Astro.url.pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '') || '/';
+const canonicalUrl = canonical || new URL(cleanPathname, SITE.url).toString();
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang="en" data-mf-page={pageType}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={safeDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={safeDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={safeDescription} />
+    <meta name="twitter:image" content={ogImage} />
+    {jsonLdList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+    ))}
+    <script is:inline>
+      (function () {
+        try {
+          var REF_MAP = {
+            a: 'blog:writeas', b: 'backlink:dir', c: 'blog:github_gist', d: 'blog:devto', e: 'social:pixelfed', f: 'social:facebook', g: 'social:gumroad', h: 'blog:hashnode', i: 'video:instagram', j: 'social:lemmy', k: 'video:tiktok', l: 'social:linkedin', m: 'blog:medium', n: 'blog:buttondown', o: 'social:discord', p: 'social:pinterest', q: 'social:misskey', r: 'blog:telegraph', s: 'social:mastodon', t: 'social:tumblr', u: 'social:bluesky', v: 'video:pinterest', w: 'blog:wordpress', x: 'social:x', y: 'video:youtube', z: 'blog:ghost', tg: 'social:telegram', ss: 'blog:substack',
+            'chatgpt.com': 'seo:chatgpt', chatgpt: 'seo:chatgpt', 'perplexity.ai': 'seo:perplexity', perplexity: 'seo:perplexity',
+            'claude.ai': 'seo:claude', claude: 'seo:claude', 'gemini.google.com': 'seo:gemini', gemini: 'seo:gemini',
+            'copilot.microsoft.com': 'seo:copilot', copilot: 'seo:copilot',
+            devto: 'blog:devto', hn: 'blog:hashnode', hashnode: 'blog:hashnode', wp: 'blog:wordpress', wordpress: 'blog:wordpress', md: 'blog:medium', medium: 'blog:medium', substack: 'blog:substack', telegraph: 'blog:telegraph', gist: 'blog:github_gist', writeas: 'blog:writeas', ghost: 'blog:ghost', buttondown: 'blog:buttondown', blog: 'blog:other',
+            pin: 'social:pinterest', fb: 'social:facebook', facebook: 'social:facebook', pinterest: 'social:pinterest', tb: 'social:tumblr', tumblr: 'social:tumblr', mstd: 'social:mastodon', mastodon: 'social:mastodon', bsky: 'social:bluesky', bluesky: 'social:bluesky', telegram: 'social:telegram', gm: 'social:gumroad', gumroad: 'social:gumroad', li: 'social:linkedin', linkedin: 'social:linkedin', discord: 'social:discord', lemmy: 'social:lemmy', pixelfed: 'social:pixelfed', misskey: 'social:misskey', xcom: 'social:x', twitter: 'social:x', social: 'social:other',
+            yt: 'video:youtube', youtube: 'video:youtube', tt: 'video:tiktok', tiktok: 'video:tiktok', ig: 'video:instagram', instagram: 'video:instagram', pinv: 'video:pinterest', video: 'video:other',
+            backlink: 'backlink:dir'
+          };
+          var u = new URL(location.href);
+          var rawRefParam = (u.searchParams.get('r') || u.searchParams.get('ref') || u.searchParams.get('utm_source') || '').toLowerCase().trim();
+          var extRef = '';
+          if (document.referrer) {
+            try {
+              var ru = new URL(document.referrer);
+              var rHost = ru.hostname.toLowerCase().replace(/^www\./, '');
+              var ownH = location.hostname.toLowerCase().replace(/^www\./, '');
+              if (rHost && rHost !== ownH && rHost !== 'localhost' && rHost !== '127.0.0.1') {
+                extRef = document.referrer.slice(0, 140);
+              }
+            } catch (e) {}
+          }
+          var attr = '';
+          if (rawRefParam) {
+            var m = rawRefParam.match(/^([a-z]{1,2})(\d+)$/) || rawRefParam.match(/^([a-z0-9_.-]+?)(?:-([a-z0-9]+))?$/);
+            var baseKey = REF_MAP[rawRefParam] ? rawRefParam : (m ? m[1] : rawRefParam);
+            var postTag = !REF_MAP[rawRefParam] && m && m[2] ? ('#' + m[2]) : '';
+            var mapped = REF_MAP[baseKey] || ('social:' + baseKey.slice(0, 20));
+            attr = mapped + postTag + (extRef ? ('|' + extRef) : '');
+            try { localStorage.setItem('mf_attr', attr.slice(0, 195)); localStorage.setItem('mf_attr_exp', String(Date.now() + 14 * 86400000)); } catch (e) {}
+            try { sessionStorage.setItem('mf_attr', attr.slice(0, 195)); } catch (e) {}
+            u.searchParams.delete('r'); u.searchParams.delete('ref'); u.searchParams.delete('utm_source'); u.searchParams.delete('utm_medium'); u.searchParams.delete('utm_campaign');
+            history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + (u.hash || ''));
+          } else {
+            try { var exp = Number(localStorage.getItem('mf_attr_exp') || 0); if (exp && Date.now() < exp) attr = localStorage.getItem('mf_attr') || ''; } catch (e) {}
+            if (!attr) { try { attr = sessionStorage.getItem('mf_attr') || ''; } catch (e) {} }
+            if (!attr && extRef) {
+              try {
+                var rh = new URL(extRef).hostname.toLowerCase().replace(/^www\./, '');
+                if (/(google\.|bing\.com|duckduckgo\.com|yahoo\.com|yandex\.|baidu\.com|chatgpt\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|search\.brave\.com|ecosia\.org|kagi\.com)/.test(rh)) attr = 'seo:' + rh + '|落地:' + location.pathname;
+                else if (/(dev\.to|hashnode\.com|medium\.com|wordpress\.com|substack\.com|telegra\.ph|gist\.github\.com|write\.as)/.test(rh)) attr = 'blog:' + rh + '|' + extRef;
+                else if (/(youtube\.com|youtu\.be|tiktok\.com|instagram\.com)/.test(rh)) attr = 'video:' + rh + '|' + extRef;
+                else if (/(pinterest\.|tumblr\.com|mastodon|bsky\.app|gumroad\.com|quora\.com|t\.me|telegram|twitter\.com|x\.com|reddit\.com|facebook\.com|linkedin\.com)/.test(rh)) attr = 'social:' + rh + '|' + extRef;
+                else attr = 'backlink:' + rh + '|' + extRef;
+                try { localStorage.setItem('mf_attr', attr.slice(0, 195)); localStorage.setItem('mf_attr_exp', String(Date.now() + 14 * 86400000)); } catch (e) {}
+                try { sessionStorage.setItem('mf_attr', attr.slice(0, 195)); } catch (e) {}
+              } catch (e) {}
+            }
+          }
+          window.__mfAttr = attr;
+          var qaFlag = u.searchParams.get('mf_qa');
+          if (qaFlag === '1' || qaFlag === '0') {
+            try {
+              if (qaFlag === '1') localStorage.setItem('mf_is_admin', '1');
+              else localStorage.removeItem('mf_is_admin');
+            } catch (e) {}
+            u.searchParams.delete('mf_qa');
+            history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + (u.hash || ''));
+          }
+          var isAdm = false;
+          try { isAdm = localStorage.getItem('mf_is_admin') === '1'; } catch (e) {}
+          window.__mfIsAdmin = isAdm;
+          var sid = '';
+          try {
+            sid = sessionStorage.getItem('mf_sid') || '';
+            if (!sid || sid.length < 6) {
+              sid = (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 10);
+              sessionStorage.setItem('mf_sid', sid);
+            }
+          } catch (e) {
+            sid = (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 10);
+          }
+          window.__mfSid = sid;
+          var patchGoLink = function (ev) {
+            try {
+              var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="/api/go"]') : null;
+              if (!a) return;
+              var gu = new URL(a.getAttribute('href'), location.origin);
+              if (sid && !gu.searchParams.get('sid')) gu.searchParams.set('sid', sid);
+              if (attr && !gu.searchParams.get('attr')) gu.searchParams.set('attr', attr);
+              if (isAdm) gu.searchParams.set('adm', '1');
+              a.setAttribute('href', gu.pathname + gu.search);
+            } catch (e) {}
+          };
+          ['pointerdown', 'focusin', 'auxclick', 'click'].forEach(function (t) {
+            document.addEventListener(t, patchGoLink, true);
+          });
+          if (window.fetch) {
+            var origFetch = window.fetch.bind(window);
+            window.fetch = function (input, init) {
+              try {
+                var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+                if (urlStr.indexOf('/api/track') !== -1) {
+                  if (isAdm) {
+                    return Promise.resolve(new Response('{"ok":true,"skipped":"admin"}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+                  }
+                  if (init && typeof init.body === 'string') {
+                    var obj = JSON.parse(init.body);
+                    var changed = false;
+                    if (!obj.referrer && attr) { obj.referrer = attr; changed = true; }
+                    if (!obj.sid && sid) { obj.sid = sid; changed = true; }
+                    if (changed) init = Object.assign({}, init, { body: JSON.stringify(obj) });
+                  }
+                } else if ((urlStr.indexOf('/api/unlock') !== -1 || urlStr.indexOf('/api/submit') !== -1) && init && typeof init.body === 'string') {
+                  var uObj = JSON.parse(init.body);
+                  var uChanged = false;
+                  if (!uObj.referrer && attr) { uObj.referrer = attr; uChanged = true; }
+                  if (!uObj.sid && sid) { uObj.sid = sid; uChanged = true; }
+                  if (uChanged) init = Object.assign({}, init, { body: JSON.stringify(uObj) });
+                }
+              } catch (e) {}
+              return origFetch(input, init);
+            };
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen bg-[#FBF9F5] text-[#1A2421] antialiased flex flex-col">
+    <header class="sticky top-0 z-40 border-b border-[#E5DFD5] bg-[#FBF9F5]/95 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-4 px-3.5 py-3 sm:px-6">
+        <a href="/" class="flex items-center gap-2.5 group shrink-0 min-w-0">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#1E4D40] text-xs font-bold tracking-wider text-[#FBF9F5] shadow-xs">
+            {SITE.initials}
+          </span>
+          <span class="font-display text-lg font-semibold tracking-tight text-[#1A2421] group-hover:text-[#1E4D40] truncate">
+            {SITE.name}
+          </span>
+        </a>
+        <nav aria-label="Primary" class="flex items-center gap-2 sm:gap-5 text-xs sm:text-sm font-medium text-[#52605B] shrink-0">
+          <a href="/products/" class="hidden md:inline hover:text-[#1E4D40] transition">Products</a>
+          <a href="/sizes/" class="hidden lg:inline hover:text-[#1E4D40] transition">Label Sizes</a>
+          <a href="/inci-converter/" class="hidden sm:inline hover:text-[#1E4D40] transition">INCI Converter</a>
+          <a href="/compliance/" class="hidden lg:inline hover:text-[#1E4D40] transition">FDA &amp; MoCRA</a>
+          <a href="/guides/" class="hidden md:inline hover:text-[#1E4D40] transition">Guides</a>
+          <a
+            href={SITE.primaryCtaHref}
+            class="rounded-xl bg-[#1E4D40] px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#15382E] transition whitespace-nowrap"
+          >
+            {SITE.primaryCtaLabel}
+          </a>
+          <details class="relative md:hidden">
+            <summary
+              aria-label="Open navigation menu"
+              class="list-none cursor-pointer rounded-lg border border-[#D8D1C4] bg-white px-2.5 py-1.5 text-sm font-bold text-[#1A2421] hover:bg-[#F3EFE7] select-none"
+            >
+              ☰
+            </summary>
+            <div class="absolute right-0 mt-2 w-52 rounded-xl border border-[#E5DFD5] bg-white p-2 shadow-xl z-50 flex flex-col gap-0.5 text-sm">
+              <a href="/studio/" class="rounded-lg px-3 py-2 font-semibold text-[#1E4D40] hover:bg-[#EDF5F2]">Label Studio →</a>
+              <a href="/inci-converter/" class="rounded-lg px-3 py-2 font-medium text-[#1A2421] hover:bg-[#FBF9F5]">INCI Converter</a>
+              <a href="/products/" class="rounded-lg px-3 py-2 font-medium text-[#1A2421] hover:bg-[#FBF9F5]">Products (24)</a>
+              <a href="/sizes/" class="rounded-lg px-3 py-2 font-medium text-[#1A2421] hover:bg-[#FBF9F5]">Avery &amp; Cigar Sizes</a>
+              <a href="/compliance/" class="rounded-lg px-3 py-2 font-medium text-[#1A2421] hover:bg-[#FBF9F5]">FDA &amp; MoCRA Rules</a>
+              <a href="/guides/" class="rounded-lg px-3 py-2 font-medium text-[#52605B] hover:bg-[#FBF9F5]">Guides</a>
+            </div>
+          </details>
+        </nav>
+      </div>
+    </header>
+    <main class="flex-1">
+      <slot />
+    </main>
+    <NextStepStrip items={NEXT_STEPS} theme={NEXT_STEP_THEME} hide={pageType === '404'} />
+    <footer class="border-t border-[#E5DFD5] bg-white py-10 text-xs text-[#52605B]">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="space-y-2">
+          <div class="font-display text-base font-semibold text-[#1A2421]">{SITE.name}</div>
+          <p class="leading-relaxed">
+            Privacy-first FDA 21 CFR 701 &amp; MoCRA label studio for handmade soapmakers, lip balm makers, and botanical skincare studios. Runs 100% locally in your browser.
+          </p>
+        </div>
+        <div class="space-y-1.5">
+          <div class="font-semibold uppercase tracking-wider text-[11px] text-[#1A2421]">Tools</div>
+          <div><a href="/studio/" class="hover:text-[#1E4D40]">300 DPI Label &amp; Cigar-Band Studio</a></div>
+          <div><a href="/inci-converter/" class="hover:text-[#1E4D40]">Common-to-INCI Auto Converter</a></div>
+          <div><a href="/sizes/" class="hover:text-[#1E4D40]">Avery &amp; Thermal Sheet Specs</a></div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="font-semibold uppercase tracking-wider text-[11px] text-[#1A2421]">Popular Templates</div>
+          <div><a href="/products/cold-process-soap/" class="hover:text-[#1E4D40]">Cold Process Soap Cigar Band</a></div>
+          <div><a href="/products/lip-balm-tube/" class="hover:text-[#1E4D40]">0.15 oz Lip Balm Tube Label</a></div>
+          <div><a href="/products/tallow-balm/" class="hover:text-[#1E4D40]">Whipped Tallow Balm Jar Label</a></div>
+          <div><a href="/compliance/fda-mocra-2026-small-business/" class="hover:text-[#1E4D40]">2026 FDA MoCRA Small Business Guide</a></div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="font-semibold uppercase tracking-wider text-[11px] text-[#1A2421]">Company &amp; Policies</div>
+          <div><a href="/about/" class="hover:text-[#1E4D40]">About BalmLabel</a></div>
+          <div><a href="/privacy/" class="hover:text-[#1E4D40]">Privacy Policy</a></div>
+          <div><a href="/terms/" class="hover:text-[#1E4D40]">Terms of Service</a></div>
+          <div><a href="/refund/" class="hover:text-[#1E4D40]">14-Day Refund Policy</a></div>
+        </div>
+      </div>
+      <div class="mx-auto mt-8 max-w-6xl border-t border-[#F0ECE4] px-4 pt-5 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#7A8782]">
+        <span>© {SITE.year} {SITE.name}. Labeling guidance is for informational formatting only — verify specific state/country cosmetic rules before retail sale.</span>
+        <a href={`mailto:${SITE.email}`} class="hover:text-[#1E4D40]">{SITE.email}</a>
+      </div>
+    </footer>
+    <script is:inline>
+      (function () {
+        if (!location.pathname.startsWith('/admin') && document.documentElement.dataset.mfPage !== '404') {
+          fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({ type: 'pageview', path: location.pathname, referrer: window.__mfAttr || '' }),
+          }).catch(function () {});
+        }
+        window.addEventListener('error', function (e) {
+          try {
+            if (sessionStorage.getItem('mf_err_sent')) return;
+            sessionStorage.setItem('mf_err_sent', '1');
+          } catch (err) {}
+          fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({ type: 'js_error', path: location.pathname, meta: String((e && e.message) || 'error').slice(0, 140) }),
+          }).catch(function () {});
+        });
+      })();
+    </script>
+  </body>
+</html>

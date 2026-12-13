@@ -1,0 +1,192 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { COMPLIANCE_GUIDES } from '../../data/compliance';
+
+const faqs = [
+  {
+    q: 'Are handmade cold-process soaps exempt from FDA cosmetic INCI labeling?',
+    a: 'Only true soap meeting 21 CFR 701.20 qualifies for the CPSC soap exemption: the bulk of the nonvolatile matter must be alkali salts of fatty acids, cleansing must come solely from those salts, and the label may make zero cosmetic claims (such as moisturizing or softening) and zero drug claims.',
+  },
+  {
+    q: 'Does MoCRA require an adverse-event contact on every small-batch skincare label in 2026?',
+    a: 'Yes. Even businesses below the $1,000,000 3-year average annual sales exemption must print a domestic US address, domestic phone number, or electronic contact (such as a website URL or email) on cosmetic labels to receive adverse event reports.',
+  },
+  {
+    q: 'How do EU and Health Canada allergen rules differ from US FDA rules?',
+    a: 'EU Regulation 1223/2009 mandates declaring specific fragrance allergens above 0.001% in leave-on balms and 0.01% in rinse-off soaps, plus a local Responsible Person address. Health Canada requires bilingual English/French labels and a Cosmetic Notification Form (CNF) within 10 days of first sale.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'FDA & MoCRA Compliance', item: `${SITE.url}/compliance/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '2026 FDA MoCRA, INCI & Cosmetic Labeling Rules',
+    numberOfItems: COMPLIANCE_GUIDES.length,
+    itemListElement: COMPLIANCE_GUIDES.map((g, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: g.title,
+      url: `${SITE.url}/compliance/${g.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="2026 FDA MoCRA, INCI & Cosmetic Labeling Rules Hub"
+  description="Compliance guides for handmade soap & skincare makers: 2026 FDA MoCRA exemptions, soap vs drug claims, INCI 1% rule, UK/EU & Canada."
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-10">
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <nav class="text-xs text-[#7A8782] mb-3">
+          <a href="/" class="hover:underline">Home</a> / <span>Compliance</span>
+        </nav>
+        <h1 class="font-display text-4xl font-semibold text-[#1A2421] sm:text-5xl">
+          Cosmetic &amp; Handmade Soap Labeling Compliance Hub
+        </h1>
+        <p class="mt-3 max-w-3xl text-base text-[#52605B]">
+          Citation-grounded references for US FDA 21 CFR 701, MoCRA 2026 small-business thresholds ($1,000,000 3-year average), UK/EU Regulation 1223/2009, and Health Canada bilingual labeling.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2.5 shrink-0">
+        <a
+          href="/studio/"
+          class="rounded-xl bg-[#1E4D40] px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-[#15382E] transition"
+        >
+          Open Label Studio →
+        </a>
+        <a
+          href="/inci-converter/"
+          class="rounded-xl border border-[#CFC7B9] bg-white px-4 py-2.5 text-xs font-semibold text-[#1A2421] hover:bg-[#F3EFE7] transition"
+        >
+          INCI Converter
+        </a>
+      </div>
+    </div>
+
+    <div class="grid gap-5 md:grid-cols-2">
+      {COMPLIANCE_GUIDES.map((g) => (
+        <a href={`/compliance/${g.slug}/`} class="apothecary-card block rounded-2xl p-6 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="rounded-full bg-[#EDF5F2] px-2.5 py-0.5 font-semibold text-[#1E4D40]">{g.badge}</span>
+            <span class="text-[#7A8782]">{g.readTime}</span>
+          </div>
+          <h2 class="font-display text-2xl font-semibold text-[#1A2421] leading-snug">{g.title}</h2>
+          <p class="text-xs leading-relaxed text-[#52605B]">{g.summary}</p>
+          <div class="pt-2 border-t border-[#F0ECE4] text-xs font-semibold text-[#1E4D40]">Read Full Checklist →</div>
+        </a>
+      ))}
+    </div>
+
+    <!-- Regulatory Matrix Table -->
+    <div class="rounded-2xl border border-[#E5DFD5] bg-white p-6 space-y-4">
+      <div>
+        <h2 class="font-display text-2xl font-semibold text-[#1A2421]">
+          Regulatory Threshold Matrix: FDA vs. EU/UK vs. Health Canada
+        </h2>
+        <p class="mt-1 text-xs text-[#52605B]">
+          Key statutory parameters verified for 2026 handmade soap, tallow balm, lip balm tube, and botanical serum labels.
+        </p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[#E5DFD5] text-[#52605B]">
+              <th class="py-2.5 pr-4 font-semibold">Rule Area</th>
+              <th class="py-2.5 pr-4 font-semibold">United States (FDA)</th>
+              <th class="py-2.5 pr-4 font-semibold">UK / European Union</th>
+              <th class="py-2.5 font-semibold">Canada (Health Canada)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#F0ECE4] text-[#1A2421]">
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold">Primary Statute</td>
+              <td class="py-2.5 pr-4">21 CFR 701 &amp; MoCRA 2026</td>
+              <td class="py-2.5 pr-4">EC Reg. 1223/2009 &amp; UK SCPN</td>
+              <td class="py-2.5">Food and Drugs Act (Cosmetic Regs)</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold">Registration Threshold</td>
+              <td class="py-2.5 pr-4">Exempt under $1,000,000 / 3-yr avg</td>
+              <td class="py-2.5 pr-4">100% of products need CPNP/SCPN</td>
+              <td class="py-2.5">CNF required within 10 days of sale</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold">INCI &amp; Allergen Rules</td>
+              <td class="py-2.5 pr-4">&gt; 1% descending; MoCRA fragrance allergens</td>
+              <td class="py-2.5 pr-4">0.001% leave-on / 0.01% rinse-off cutoff</td>
+              <td class="py-2.5">INCI mandatory; FR/EN headers &amp; warnings</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold">Net Quantity &amp; Print</td>
+              <td class="py-2.5 pr-4">Dual oz + g (min 1/16 in on &lt; 5 sq in PDP)</td>
+              <td class="py-2.5 pr-4">Metric g/ml + PAO (6M/12M) + batch code</td>
+              <td class="py-2.5">Metric g/ml (min 1.6 mm numeral height)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4-Step Compliance Verification Checklist & Specimen -->
+    <div class="grid gap-6 md:grid-cols-2">
+      <div class="rounded-2xl border border-[#E5DFD5] bg-white p-6 space-y-3">
+        <h2 class="font-display text-xl font-semibold text-[#1A2421]">4-Step Compliance Verification Checklist</h2>
+        <ul class="space-y-2 text-xs leading-relaxed text-[#3A4743] list-disc pl-4">
+          <li><strong>Classify your product first:</strong> Confirm whether your bar qualifies under 21 CFR 701.20 true soap rules or triggers full cosmetic INCI labeling.</li>
+          <li><strong>Audit ingredient weight percentages:</strong> List every component over 1% in strict descending order using the <a href="/inci-converter/" class="font-semibold text-[#1E4D40] underline">INCI Converter</a>.</li>
+          <li><strong>Include dual net weight &amp; contact:</strong> Print both US customary and metric units (e.g., 2.0 oz / 56 g) plus your business address or electronic adverse-event contact.</li>
+          <li><strong>Print crisp 300 DPI waterproof stock:</strong> Match your container to our <a href="/sizes/" class="font-semibold text-[#1E4D40] underline">Avery &amp; Cigar-Band Size Specs</a> and export from the <a href="/studio/" class="font-semibold text-[#1E4D40] underline">300 DPI Studio</a>.</li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-[#E5DFD5] bg-white p-6 space-y-3">
+        <h2 class="font-display text-xl font-semibold text-[#1A2421]">Cold-Process Soap INCI Specimen</h2>
+        <p class="text-xs text-[#52605B]">
+          FDA-accepted saponified oil declaration for a 4.0 oz (113 g) handmade bar (2.0" × 8.0" cigar band):
+        </p>
+        <pre class="overflow-x-auto rounded-xl border border-[#E5DFD5] bg-[#FBF9F5] p-3.5 text-[11px] leading-relaxed font-mono text-[#1A2421]"><code>NET WT 4.0 OZ (113 g)
+INGREDIENTS: Sodium Olivate, Sodium Cocoate, Aqua (Water), Sodium Shea Butterate, Glycerin, Kaolin, Lavandula Angustifolia (Lavender) Oil.
+MADE BY: Cedar &amp; Clay Soap Co., Austin, TX 78704 · BATCH 2026-09</code></pre>
+        <div class="flex flex-wrap gap-3 pt-1 text-xs font-semibold text-[#1E4D40]">
+          <a href="/products/" class="underline hover:text-[#15382E]">Browse 24 Product Presets →</a>
+          <a href="/guides/" class="underline hover:text-[#15382E]">Read All Labeling Guides →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compliance FAQs -->
+    <div class="rounded-2xl border border-[#E5DFD5] bg-white p-6 space-y-4">
+      <h2 class="font-display text-2xl font-semibold text-[#1A2421]">Compliance Frequently Asked Questions</h2>
+      <div class="divide-y divide-[#F0ECE4]">
+        {faqs.map((f) => (
+          <div class="py-3.5 first:pt-0 last:pb-0 space-y-1">
+            <h3 class="text-sm font-semibold text-[#1A2421]">{f.q}</h3>
+            <p class="text-xs leading-relaxed text-[#52605B]">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
